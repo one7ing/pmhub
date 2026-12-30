@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.workflow.apply.landing.mapper.ApplyLandingDispatchMapper">
+
+    <sql id="dispatchColumns">
+        id, apply_id, apply_no, type_code, title, post_action, payload_json, status, retry_count,
+        next_time, last_error, created_time, updated_time, delivered_time
+    </sql>
+
+    <select id="selectCandidates" resultType="com.laigeoffer.pmhub.workflow.apply.landing.domain.ApplyLandingDispatch">
+        select
+        <include refid="dispatchColumns"/>
+        from pmhub_apply_landing_dispatch
+        where status = 0
+          and (next_time is null or next_time &lt;= now())
+        order by created_time asc
+        limit #{limit}
+    </select>
+
+    <update id="claim">
+        update pmhub_apply_landing_dispatch
+        set next_time = #{lockUntil},
+            updated_time = now()
+        where id = #{id}
+          and status = 0
+          and (next_time is null or next_time &lt;= now())
+    </update>
+
+    <update id="markDelivered">
+        update pmhub_apply_landing_dispatch
+        set status = 1,
+            delivered_time = #{deliveredTime},
+            last_error = null,
+            next_time = null,
+            updated_time = now()
+        where id = #{id}
+          and status = 0
+    </update>
+
+    <update id="markFailed">
+        update pmhub_apply_landing_dispatch
+        set status = #{status},
+            retry_count = retry_count + 1,
+            next_time = #{nextTime},
+            last_error = #{error},
+            updated_time = now()
+        where id = #{id}
+          and status = 0
+    </update>
+
+    <update id="resetForResend">
+        update pmhub_apply_landing_dispatch
+        set status = 0,
+            retry_count = 0,
+            next_time = null,
+            last_error = null,
+            updated_time = now()
+        where id = #{id}
+          and status = 2
+    </update>
+</mapper>

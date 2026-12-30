@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.project.mapper.ProjectFileMapper">
+
+    <!-- 版本字段三处共用，抽个片段，免得以后加字段漏改一处 -->
+    <sql id="fileColumns">
+        pf.file_url, pf.id as projectFileId, pf.file_name, p.project_name, pf.user_id,
+        pf.file_size, pf.created_time, pf.type, pf.pt_id,
+        pf.version_no as version, pf.is_latest as isLatest, pf.biz_type as bizType, pf.audit_status as auditStatus
+    </sql>
+
+    <!--
+        默认只返回最新版本。
+        includeHistory = true 时返回全部，用于"历史版本"弹窗。
+        老数据 version_no 都是 1、is_latest 都是 1，所以这个条件对存量数据无影响。
+    -->
+    <sql id="latestOnly">
+        <if test="data.includeHistory == null or data.includeHistory == false">
+            and pf.is_latest = 1
+        </if>
+    </sql>
+
+    <select id="queryFileList" parameterType="com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileReqVO" resultType="com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileResVO">
+        select <include refid="fileColumns"/>
+        from pmhub_project_file pf
+        left join pmhub_project p on pf.project_id = p.id
+        where pf.project_id = #{data.id} and pf.type in ('project', 'task')
+        <if test="data.fileName != null and data.fileName != ''">
+            and pf.file_name like CONCAT("%", #{data.fileName},"%")
+        </if>
+        <include refid="latestOnly"/>
+        order by pf.created_time desc
+    </select>
+
+    <select id="queryProjectFileList" parameterType="com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileReqVO" resultType="com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileResVO">
+        select <include refid="fileColumns"/>
+        from pmhub_project_file pf
+        left join pmhub_project p on pf.project_id = p.id
+        where pf.pt_id = #{data.id} and pf.type = 'project'
+        <include refid="latestOnly"/>
+        order by pf.is_latest desc, pf.created_time desc
+    </select>
+
+    <select id="queryTaskFileList" parameterType="com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileReqVO" resultType="com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileResVO">
+        select <include refid="fileColumns"/>
+        from pmhub_project_file pf
+        left join pmhub_project p on pf.project_id = p.id
+        where pf.pt_id = #{data.id} and pf.type = 'task'
+        <include refid="latestOnly"/>
+        order by pf.created_time desc
+    </select>
+
+    <select id="queryTemplateFileList" parameterType="com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileReqVO" resultType="com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileResVO">
+        select <include refid="fileColumns"/>
+        from pmhub_project_file pf
+        left join pmhub_project p on pf.project_id = p.id
+        where pf.pt_id = #{data.id} and pf.type = 'template'
+    </select>
+
+    <!--
+        某个项目某类材料的全部版本，倒序。
+        按 biz_type 过滤而不是按 version 全局排：申报书 v5 和中期报告 v2 是两条独立线。
+    -->
+    <select id="queryFileVersions" resultType="com.laigeoffer.pmhub.project.domain.vo.project.file.ProjectFileResVO">
+        select <include refid="fileColumns"/>
+        from pmhub_project_file pf
+        left join pmhub_project p on pf.project_id = p.id
+        where pf.project_id = #{projectId} and pf.type = 'project' and pf.deleted = 0
+        <if test="bizType != null and bizType != ''">
+            and pf.biz_type = #{bizType}
+        </if>
+        order by pf.biz_type asc, pf.version_no desc
+    </select>
+
+</mapper>

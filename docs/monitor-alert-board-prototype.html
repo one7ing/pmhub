@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PMHub 监控中心 · 告警看板原型</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --brand-50: #eaf3ff; --brand-100: #dbeafe; --brand-500: #1f6fff; --brand-600: #155ee8;
+    --ink-0: #0b162b; --ink-1: #172236; --ink-2: #2c3a4f; --ink-3: #6b778c; --ink-4: #8a96a8; --ink-5: #a9b4c4;
+    --line-1: #d8dde6; --line-2: #e3e7ee; --line-3: #edf0f4;
+    --card: #ffffff; --page: #f2f3f5; --sub: #f7f8fa;
+    --success: #16a75a; --success-bg: #e9f8ef;
+    --warning: #e8780b; --warning-bg: #fff6ec; --warning-line: #ffd8b0;
+    --danger: #d92d20; --danger-bg: #fff4f2; --danger-line: #ffd3cd;
+    --num: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+    --mono: Consolas, "Cascadia Mono", monospace;
+  }
+  html, body { background: var(--page); color: var(--ink-1); font-family: "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  body { width: 1440px; padding: 20px 28px 26px; }
+
+  /* 面包屑与页头 */
+  .crumb { font-size: 12px; color: var(--ink-4); line-height: 18px; }
+  .crumb b { color: var(--ink-3); font-weight: 500; }
+  .crumb span { margin: 0 6px; color: var(--ink-5); }
+  .page-head { display: flex; align-items: center; justify-content: space-between; height: 46px; margin-top: 2px; }
+  .page-head h1 { display: inline-flex; align-items: baseline; gap: 12px; font-size: 22px; font-weight: 700; color: var(--ink-1); letter-spacing: .3px; }
+  .page-head .sub { font-size: 12px; color: var(--ink-4); font-weight: 400; letter-spacing: 0; }
+  .head-right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--ink-3); }
+  .switch { display: inline-flex; align-items: center; gap: 7px; }
+  .switch .track { width: 30px; height: 16px; border-radius: 8px; background: var(--brand-500); position: relative; }
+  .switch .track::after { content: ''; position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .stamp { font-family: var(--mono); color: var(--ink-4); }
+  .btn { height: 30px; padding: 0 12px; border: 1px solid var(--line-1); background: #fff; border-radius: 6px; font-size: 12px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 5px; }
+
+  /* 视图切换 */
+  .view-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; border-bottom: 1px solid var(--line-2); }
+  .view-tabs { display: flex; gap: 26px; }
+  .view-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 9px 2px 10px; font-size: 14px; color: var(--ink-3); }
+  .view-tab b { font-family: var(--num); font-size: 12px; color: var(--ink-4); font-weight: 600; }
+  .view-tab.on { color: var(--brand-600); font-weight: 700; }
+  .view-tab.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 1px; background: var(--brand-500); }
+  .view-tab.on b { color: var(--brand-600); }
+  .view-note { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-4); }
+  .view-note i { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+
+  /* 卡片通用 */
+  .card { background: var(--card); border: 1px solid #e4e7ec; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; }
+  .panel-head .tt { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--ink-1); }
+  .panel-head .tt em { font-style: normal; font-family: var(--num); font-size: 13px; font-weight: 600; color: var(--ink-4); }
+  .panel-head .right { font-size: 12px; color: var(--ink-4); }
+
+  /* KPI */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
+  .kpi { padding: 12px 14px 12px; }
+  .kpi .k { font-size: 12px; color: var(--ink-4); line-height: 18px; }
+  .kpi .v { margin-top: 5px; font-family: var(--num); font-size: 26px; font-weight: 600; line-height: 32px; color: var(--ink-0); }
+  .kpi .v small { margin-left: 5px; font-size: 12px; font-weight: 400; color: var(--ink-4); }
+  .kpi .n { margin-top: 4px; font-size: 12px; color: var(--ink-4); line-height: 18px; white-space: nowrap; }
+  .kpi .n b { color: var(--ink-3); font-weight: 600; }
+  .kpi.warning .v { color: var(--warning); }
+
+  /* 主区域 */
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 14px; margin-top: 14px; align-items: stretch; }
+
+  /* 活动告警 */
+  .alert-card { display: flex; flex-direction: column; }
+  .filters { display: flex; align-items: center; gap: 6px; }
+  .chip { height: 26px; padding: 0 10px; border-radius: 5px; font-size: 12px; color: var(--ink-3); display: inline-flex; align-items: center; gap: 4px; border: 1px solid transparent; }
+  .chip b { font-family: var(--num); font-size: 12px; font-weight: 600; }
+  .chip.on { background: var(--sub); border-color: var(--line-2); color: var(--ink-1); font-weight: 600; }
+  .chip.on b { color: var(--ink-1); }
+  .link { margin-left: 10px; font-size: 12px; color: var(--brand-600); font-weight: 500; }
+
+  .alert-list { padding: 0 16px; display: flex; flex-direction: column; }
+  .alert-item { display: flex; align-items: stretch; justify-content: space-between; gap: 18px; padding: 14px 2px 13px; border-top: 1px solid var(--line-3); background: transparent; }
+  .alert-item:first-child { border-top: 0; }
+  .alert-main { min-width: 0; flex: 1; }
+  .alert-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .level { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
+  .level i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .level.crit { color: var(--danger); }
+  .level.warn { color: var(--warning); }
+  .alert-title { font-size: 14px; font-weight: 700; color: var(--ink-1); }
+  .alert-rule { font-size: 13px; color: var(--ink-2); }
+  .alert-rule::before { content: '·'; margin-right: 6px; color: var(--ink-5); }
+  .alert-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; font-size: 12px; color: var(--ink-3); }
+  .alert-meta b { font-family: var(--num); font-size: 14px; color: var(--ink-1); font-weight: 700; }
+  .alert-meta .sep { width: 1px; height: 11px; background: var(--line-2); }
+  .alert-times { margin-top: 7px; font-size: 12px; color: var(--ink-3); font-family: var(--num); letter-spacing: .1px; }
+  .alert-times em { font-style: normal; font-family: "Microsoft YaHei", sans-serif; margin-right: 4px; }
+  .alert-side { flex: none; width: 150px; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; padding-top: 1px; }
+  .duration { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .duration b { font-family: var(--num); font-size: 16px; font-weight: 700; color: var(--ink-1); margin: 0 2px; }
+  .state { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .state i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-4); }
+  .state.todo i { background: var(--danger); }
+  .state.doing { color: var(--brand-600); }
+  .state.doing i { background: var(--brand-500); }
+  .actions { display: flex; align-items: center; gap: 9px; margin-top: 8px; white-space: nowrap; }
+  .btn-sm { height: 26px; padding: 0 10px; border: 1px solid var(--line-1); border-radius: 5px; background: #fff; font-size: 12px; color: var(--ink-2); display: inline-flex; align-items: center; }
+  .btn-sm.primary { border-color: #b9cdf5; color: var(--brand-600); font-weight: 600; background: #fff; }
+  .text-link { font-size: 12px; color: var(--brand-600); }
+  .alert-foot { margin-top: auto; display: flex; align-items: center; gap: 6px; padding: 11px 16px 13px; font-size: 12px; color: var(--ink-4); border-top: 1px solid var(--line-3); }
+  .alert-foot i { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-5); flex: none; }
+
+  /* 右侧统计 */
+  .side-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .side-card.trend-card { flex: 1; display: flex; flex-direction: column; }
+  .side-card .panel-head { padding-bottom: 4px; }
+  .legend { display: inline-flex; align-items: center; gap: 12px; font-size: 12px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend i { width: 8px; height: 8px; border-radius: 2px; }
+  .legend .c { background: var(--danger); }
+  .legend .w { background: #f59e0b; }
+  .trend-wrap { padding: 4px 12px 10px; flex: 1; display: flex; align-items: center; }
+  .trend-wrap svg { display: block; width: 100%; height: 172px; }
+  .dist-card { flex: none; }
+  .dist-list { padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 13px; }
+  .dist-row { display: grid; grid-template-columns: 76px 1fr 34px; align-items: center; gap: 10px; font-size: 13px; }
+  .dist-row .nm { color: var(--ink-2); white-space: nowrap; }
+  .dist-row .track { height: 7px; border-radius: 4px; background: var(--line-3); overflow: hidden; }
+  .dist-row .track span { display: block; height: 100%; border-radius: 4px; background: var(--brand-500); }
+  .dist-row:first-child .track span { background: #4d93ff; }
+  .dist-row .v { font-family: var(--num); font-size: 14px; font-weight: 700; color: var(--ink-1); text-align: right; }
+</style>
+</head>
+<body>
+
+  <div class="crumb">管理后台<span>/</span>监控中心<span>/</span><b>告警看板</b></div>
+
+  <div class="page-head">
+    <h1>告警看板 <span class="sub">当前活动告警 · 处理进度 · 近 24 小时趋势</span></h1>
+    <div class="head-right">
+      <span class="switch"><span class="track"></span>每 30 秒自动刷新</span>
+      <span class="stamp">更新于 10:42:15</span>
+      <span class="btn">⟳ 刷新</span>
+    </div>
+  </div>
+
+  <div class="view-bar">
+    <div class="view-tabs">
+      <span class="view-tab on">告警总览 <b>3</b></span>
+      <span class="view-tab">历史告警</span>
+    </div>
+    <span class="view-note"><i></i>通知通道正常 · 当前启用 4 条规则 · 邮件通知</span>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpis">
+    <div class="card kpi warning">
+      <div class="k">活动告警</div>
+      <div class="v">3<small>条</small></div>
+      <div class="n">紧急 <b>1</b> 条 · 关注 <b>2</b> 条</div>
+    </div>
+    <div class="card kpi warning">
+      <div class="k">待处理</div>
+      <div class="v">2<small>条</small></div>
+      <div class="n">其中 <b>1</b> 条超过 30 分钟未确认</div>
+    </div>
+    <div class="card kpi">
+      <div class="k">今日已恢复</div>
+      <div class="v">5<small>条</small></div>
+      <div class="n">平均恢复时长 <b>8 分钟</b></div>
+    </div>
+    <div class="card kpi">
+      <div class="k">今日通知</div>
+      <div class="v">6<small>条</small></div>
+      <div class="n">全部投递成功 · 最近 10:36:23</div>
+    </div>
+  </div>
+
+  <!-- 主区域 -->
+  <div class="main">
+    <!-- 活动告警 -->
+    <div class="card alert-card">
+      <div class="panel-head">
+        <div class="tt">活动告警 <em>3 条</em></div>
+        <div class="filters">
+          <span class="chip on">全部 <b>3</b></span>
+          <span class="chip">紧急 <b>1</b></span>
+          <span class="chip">关注 <b>2</b></span>
+          <span class="link">查看历史 →</span>
+        </div>
+      </div>
+
+      <div class="alert-list">
+        <div class="alert-item">
+          <div class="alert-main">
+            <div class="alert-top">
+              <span class="level crit"><i></i>紧急</span>
+              <span class="alert-title">系统管理 · 任务中心聚合</span>
+              <span class="alert-rule">队列水位过高</span>
+            </div>
+            <div class="alert-meta">
+              <span>当前水位 <b>100.0%</b>（50 / 50）</span>
+              <span class="sep"></span>
+              <span>阈值 80%</span>
+              <span class="sep"></span>
+              <span>连续 1 轮触发</span>
+            </div>
+            <div class="alert-times"><em>首次触发</em>10:36:22　·　<em>最近触发</em>10:42:12</div>
+          </div>
+          <div class="alert-side">
+            <div class="duration">持续 <b>6</b> 分钟</div>
+            <div class="state todo"><i></i>未确认</div>
+            <div class="actions">
+              <span class="btn-sm primary">确认告警</span>
+              <span class="text-link">查看服务 →</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-item">
+          <div class="alert-main">
+            <div class="alert-top">
+              <span class="level warn"><i></i>关注</span>
+              <span class="alert-title">系统管理 · 任务中心聚合</span>
+              <span class="alert-rule">拒绝次数增长</span>
+            </div>
+            <div class="alert-meta">
+              <span>累计拒绝 <b>11,928</b> 次</span>
+              <span class="sep"></span>
+              <span>较上轮增加 <b>3,205</b> 次</span>
+              <span class="sep"></span>
+              <span>触发条件 拒绝次数增长</span>
+            </div>
+            <div class="alert-times"><em>首次触发</em>10:38:05　·　<em>最近触发</em>10:42:12</div>
+          </div>
+          <div class="alert-side">
+            <div class="duration">持续 <b>4</b> 分钟</div>
+            <div class="state doing"><i></i>处理中 · 周滔 已确认</div>
+            <div class="actions">
+              <span class="btn-sm">标记已处理</span>
+              <span class="text-link">查看服务 →</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-item">
+          <div class="alert-main">
+            <div class="alert-top">
+              <span class="level warn"><i></i>关注</span>
+              <span class="alert-title">审批流程 · 通知发送</span>
+              <span class="alert-rule">队列水位过高</span>
+            </div>
+            <div class="alert-meta">
+              <span>当前水位 <b>86.0%</b>（172 / 200）</span>
+              <span class="sep"></span>
+              <span>阈值 80%</span>
+              <span class="sep"></span>
+              <span>连续 1 轮触发</span>
+            </div>
+            <div class="alert-times"><em>首次触发</em>10:39:40　·　<em>最近触发</em>10:42:10</div>
+          </div>
+          <div class="alert-side">
+            <div class="duration">持续 <b>3</b> 分钟</div>
+            <div class="state todo"><i></i>未确认</div>
+            <div class="actions">
+              <span class="btn-sm primary">确认告警</span>
+              <span class="text-link">查看服务 →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-foot"><i></i>同一告警在静默期内只发送一次邮件；指标恢复后自动记录恢复时间。</div>
+    </div>
+
+    <!-- 右侧统计 -->
+    <div class="side-col">
+      <div class="card side-card trend-card">
+        <div class="panel-head">
+          <div class="tt">近 24 小时告警趋势</div>
+          <div class="legend"><span><i class="c"></i>紧急</span><span><i class="w"></i>关注</span></div>
+        </div>
+        <div class="trend-wrap">
+          <svg viewBox="0 0 380 172" aria-label="近 24 小时告警趋势">
+            <!-- 网格与 Y 轴 -->
+            <g stroke="#e8ecf1" stroke-width="1">
+              <line x1="30" y1="20" x2="368" y2="20" />
+              <line x1="30" y1="72" x2="368" y2="72" />
+              <line x1="30" y1="124" x2="368" y2="124" />
+            </g>
+            <g font-family="Bahnschrift, Segoe UI, sans-serif" font-size="12" fill="#6b778c" text-anchor="end">
+              <text x="23" y="24">4</text>
+              <text x="23" y="76">2</text>
+              <text x="23" y="128">0</text>
+            </g>
+
+            <!-- 柱：每根 26px 高代表 1 条，总高 104px 对应 4 条 -->
+            <!-- 11时 1 关注 -->
+            <g>
+              <rect x="44" y="98" width="17" height="26" rx="2" fill="#f59e0b" />
+              <text x="52.5" y="144" font-size="12" fill="#6b778c" text-anchor="middle">11时</text>
+            </g>
+            <!-- 14时 0 -->
+            <g>
+              <text x="91.5" y="144" font-size="12" fill="#6b778c" text-anchor="middle">14时</text>
+            </g>
+            <!-- 17时 1 关注 -->
+            <g>
+              <rect x="122" y="98" width="17" height="26" rx="2" fill="#f59e0b" />
+              <text x="130.5" y="144" font-size="12" fill="#6b778c" text-anchor="middle">17时</text>
+            </g>
+            <!-- 20时 0 -->
+            <g>
+              <text x="169.5" y="144" font-size="12" fill="#6b778c" text-anchor="middle">20时</text>
+            </g>
+            <!-- 23时 2：1 关注 + 1 紧急 -->
+            <g>
+              <rect x="200" y="98" width="17" height="26" rx="2" fill="#f59e0b" />
+              <rect x="200" y="72" width="17" height="26" rx="2" fill="#d92d20" />
+              <text x="208.5" y="144" font-size="12" fill="#6b778c" text-anchor="middle">23时</text>
+            </g>
+            <!-- 02时 1 关注 -->
+            <g>
+              <rect x="239" y="98" width="17" height="26" rx="2" fill="#f59e0b" />
+              <text x="247.5" y="144" font-size="12" fill="#6b778c" text-anchor="middle">02时</text>
+            </g>
+            <!-- 05时 2：1 关注 + 1 紧急 -->
+            <g>
+              <rect x="278" y="98" width="17" height="26" rx="2" fill="#f59e0b" />
+              <rect x="278" y="72" width="17" height="26" rx="2" fill="#d92d20" />
+              <text x="286.5" y="144" font-size="12" fill="#6b778c" text-anchor="middle">05时</text>
+            </g>
+            <!-- 08时 1 关注 -->
+            <g>
+              <rect x="317" y="98" width="17" height="26" rx="2" fill="#f59e0b" />
+              <text x="325.5" y="144" font-size="12" fill="#6b778c" text-anchor="middle">08时</text>
+            </g>
+            <!-- 现在 2：1 关注 + 1 紧急 -->
+            <g>
+              <rect x="346" y="98" width="17" height="26" rx="2" fill="#f59e0b" />
+              <rect x="346" y="72" width="17" height="26" rx="2" fill="#d92d20" />
+              <text x="354.5" y="144" font-size="12" fill="#6b778c" text-anchor="middle">现在</text>
+            </g>
+
+            <!-- 底部总计说明 -->
+            <text x="30" y="166" font-size="12" fill="#6b778c">共 10 条 · 紧急 3 条 · 关注 7 条</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card side-card dist-card">
+        <div class="panel-head">
+          <div class="tt">按服务分布</div>
+          <div class="right">近 24 小时 · 共 10 条</div>
+        </div>
+        <div class="dist-list">
+          <div class="dist-row">
+            <span class="nm">系统管理</span>
+            <div class="track"><span style="width:100%"></span></div>
+            <span class="v">5</span>
+          </div>
+          <div class="dist-row">
+            <span class="nm">审批流程</span>
+            <div class="track"><span style="width:60%"></span></div>
+            <span class="v">3</span>
+          </div>
+          <div class="dist-row">
+            <span class="nm">认证服务</span>
+            <div class="track"><span style="width:20%"></span></div>
+            <span class="v">1</span>
+          </div>
+          <div class="dist-row">
+            <span class="nm">项目管理</span>
+            <div class="track"><span style="width:20%"></span></div>
+            <span class="v">1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

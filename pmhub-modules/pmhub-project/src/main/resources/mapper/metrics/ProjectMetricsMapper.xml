@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.project.mapper.ProjectMetricsMapper">
+
+    <!-- 未删除的任务总数 -->
+    <select id="countTasks" resultType="java.lang.Long">
+        select count(*)
+        from pmhub_project_task
+        where deleted = 0
+    </select>
+
+    <!-- 今日新增，按服务器本地时间取当天零点，和列表页的"今日新增"口径一致 -->
+    <select id="countTasksCreatedToday" resultType="java.lang.Long">
+        select count(*)
+        from pmhub_project_task
+        where deleted = 0
+          and created_time &gt;= curdate()
+    </select>
+
+    <!-- 项目逾期：结束时间已过，且未结项(3)、未终止(9) -->
+    <select id="countOverdueProjects" resultType="java.lang.Long">
+        select count(*)
+        from pmhub_project
+        where deleted = 0
+          and close_end_time is not null
+          and close_end_time &lt; now()
+          and (run_stage is null or run_stage not in (3, 9))
+    </select>
+
+    <!-- 最老逾期项目的结束时间，用来算最老逾期了多少天；口径同上 -->
+    <select id="minOverdueProjectEndTime" resultType="java.util.Date">
+        select min(close_end_time)
+        from pmhub_project
+        where deleted = 0
+          and close_end_time is not null
+          and close_end_time &lt; now()
+          and (run_stage is null or run_stage not in (3, 9))
+    </select>
+
+</mapper>

@@ -1,0 +1,28 @@
+-- 申报列表异步导出任务表（workflow 服务独立任务表，不跨库访问 project 模块）
+CREATE TABLE IF NOT EXISTS `pmhub_workflow_async_task` (
+  `id` varchar(64) NOT NULL COMMENT '任务ID',
+  `task_no` varchar(64) NOT NULL COMMENT '任务编号',
+  `user_id` bigint(20) NOT NULL COMMENT '创建人ID',
+  `user_name` varchar(64) DEFAULT NULL COMMENT '创建人账号',
+  `biz_type` varchar(64) NOT NULL COMMENT '业务类型，如 APPLY_EXPORT',
+  `task_name` varchar(255) NOT NULL COMMENT '任务名称',
+  `status` varchar(16) NOT NULL COMMENT 'PENDING/RUNNING/SUCCESS/PARTIAL/FAILED',
+  `total_count` int(11) DEFAULT 0,
+  `success_count` int(11) DEFAULT 0,
+  `fail_count` int(11) DEFAULT 0,
+  `query_params` text COMMENT '查询条件 JSON',
+  `result_file_id` varchar(64) DEFAULT NULL COMMENT '结果附件ID（pmhub_apply_file.id）',
+  `result_expire_time` datetime DEFAULT NULL COMMENT '结果过期时间',
+  `download_time` datetime DEFAULT NULL,
+  `destroy_time` datetime DEFAULT NULL,
+  `destroyed` tinyint(1) DEFAULT 0,
+  `error_message` varchar(1000) DEFAULT NULL,
+  `start_time` datetime DEFAULT NULL,
+  `finish_time` datetime DEFAULT NULL,
+  `deleted` tinyint(1) DEFAULT 0,
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_workflow_async_user` (`user_id`, `deleted`, `create_time`),
+  KEY `idx_workflow_async_status` (`status`, `destroyed`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='workflow 异步任务表';

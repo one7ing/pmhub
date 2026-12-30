@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>PMHub 监控中心首页 · 正常 / 异常状态原型</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 1440px;
+    height: 844px;
+    overflow: hidden;
+    background: #eef2f6;
+    color: #1e293b;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-family: "Bahnschrift", "DIN Alternate", "Microsoft YaHei", sans-serif; font-variant-numeric: tabular-nums; }
+  .mono { font-family: Consolas, "JetBrains Mono", monospace; }
+  .app { display: flex; width: 1440px; height: 844px; }
+
+  /* ===== 应用外框（沿用现有管理后台） ===== */
+  .sidebar {
+    width: 208px; flex: none; background: #fff; border-right: 1px solid #e6ebf1;
+    display: flex; flex-direction: column;
+  }
+  .brand {
+    height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 16px;
+    border-bottom: 1px solid #f0f3f7;
+  }
+  .brand-name { font-size: 17px; font-weight: 800; letter-spacing: .2px; color: #162033; }
+  .nav { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+    border-radius: 6px; color: #475569; font-size: 13px; white-space: nowrap;
+  }
+  .nav-item svg { width: 15px; height: 15px; flex: none; }
+  .nav-item .chev { margin-left: auto; width: 12px; height: 12px; color: #94a3b8; }
+  .nav-item.active { background: #eaf2ff; color: #2563eb; font-weight: 600; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #eef2f6; }
+  .topbar {
+    height: 52px; flex: none; background: #fff; border-bottom: 1px solid #e6ebf1;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
+  }
+  .crumb { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #64748b; }
+  .crumb svg { width: 15px; height: 15px; flex: none; color: #64748b; }
+  .crumb b { color: #334155; font-weight: 500; }
+  .crumb .sep { color: #cbd5e1; }
+  .top-right { display: flex; align-items: center; gap: 16px; color: #475569; }
+  .top-right svg { width: 15px; height: 15px; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; background: #5b5ce2; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .user { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #334155; }
+
+  /* ===== 页面主体 ===== */
+  .content {
+    flex: 1; min-height: 0; padding: 16px 20px 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .page-head { height: 30px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .page-head-left { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  h1 { margin: 0; font-size: 22px; line-height: 30px; font-weight: 700; letter-spacing: .3px; color: #182334; }
+  .page-sub { font-size: 12px; color: #6b7a8c; white-space: nowrap; }
+  .overall-status {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+    white-space: nowrap; padding-left: 12px; border-left: 1px solid #d7dfe8; line-height: 16px;
+  }
+  .overall-status.dot-ok { color: #0b7a55; }
+  .overall-status.dot-bad { color: #b42318; }
+  .overall-status i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot-ok i { background: #16a36f; box-shadow: 0 0 0 3px rgba(22,163,111,.14); }
+  .dot-bad i { background: #e5484d; box-shadow: 0 0 0 3px rgba(229,72,77,.15); }
+
+  .head-actions { display: flex; align-items: center; gap: 14px; font-size: 12px; color: #475569; white-space: nowrap; }
+  .switch { display: inline-flex; align-items: center; gap: 7px; }
+  .switch-track { width: 30px; height: 17px; border-radius: 9px; background: #16a36f; position: relative; flex: none; }
+  .switch-track::after { content: ""; position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .updated { color: #7b8798; font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; }
+  .refresh-btn {
+    height: 30px; padding: 0 12px; border: 1px solid #dbe3ec; background: #fff; border-radius: 6px;
+    display: inline-flex; align-items: center; gap: 5px; color: #334155; font-size: 12px;
+  }
+  .refresh-btn svg { width: 13px; height: 13px; }
+
+  /* ===== 顶部 KPI ===== */
+  .kpi-row { height: 100px; flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .kpi-card {
+    position: relative; overflow: hidden; border-radius: 8px; padding: 13px 16px 12px;
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .kpi-card.solid { color: #fff; border: 1px solid rgba(255,255,255,.12); }
+  .kpi-card.solid.green {
+    background: linear-gradient(135deg, #0a6f4e 0%, #11a06e 100%);
+    box-shadow: 0 4px 12px rgba(13,126,86,.18);
+  }
+  .kpi-card.solid.red {
+    background: linear-gradient(135deg, #9e1b13 0%, #dc3a2f 100%);
+    box-shadow: 0 4px 12px rgba(190,40,30,.20);
+  }
+  .kpi-card.solid::after {
+    content: ""; position: absolute; right: -32px; top: -46px; width: 130px; height: 130px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 68%); pointer-events: none;
+  }
+  .kpi-card.soft.green { background: #e1f5ea; border: 1px solid #a9dabf; box-shadow: 0 1px 2px rgba(16,120,86,.06); }
+  .kpi-card.soft.amber { background: #fff1dc; border: 1px solid #ebc57f; box-shadow: 0 1px 2px rgba(180,110,10,.07); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 18px; }
+  .kpi-label { font-size: 12px; font-weight: 600; letter-spacing: .2px; white-space: nowrap; }
+  .solid .kpi-label { color: rgba(255,255,255,.82); }
+  .soft.green .kpi-label { color: #25654f; }
+  .soft.amber .kpi-label { color: #855812; }
+  .kpi-state { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .solid .kpi-state { color: rgba(255,255,255,.88); }
+  .soft.green .kpi-state { color: #17805d; }
+  .soft.amber .kpi-state { color: #b16504; }
+  .kpi-state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+  .kpi-value { height: 30px; margin-top: 3px; display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+  .kpi-value b { font-size: 26px; line-height: 30px; font-weight: 700; letter-spacing: .2px; }
+  .solid .kpi-value b { color: #fff; }
+  .soft.green .kpi-value b { color: #0b6e4d; }
+  .soft.amber .kpi-value b { color: #a35a00; }
+  .kpi-value .suffix { font-size: 13px; font-weight: 600; line-height: 22px; }
+  .solid .kpi-value .suffix { color: rgba(255,255,255,.78); }
+  .soft.green .kpi-value .suffix { color: #3d7762; }
+  .soft.amber .kpi-value .suffix { color: #8c6524; }
+  .kpi-sub {
+    margin-top: 2px; height: 16px; font-size: 11.5px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .solid .kpi-sub { color: rgba(255,255,255,.86); }
+  .soft.green .kpi-sub { color: #557b6c; }
+  .soft.amber .kpi-sub { color: #7e612f; }
+  .kpi-bar { position: absolute; left: 16px; right: 16px; bottom: 11px; height: 4px; border-radius: 2px; overflow: hidden; display: flex; }
+  .solid .kpi-bar { background: rgba(255,255,255,.20); }
+  .solid .kpi-bar > span { background: rgba(255,255,255,.84); height: 100%; border-radius: 2px; }
+  .soft.green .kpi-bar { background: #cde7da; }
+  .soft.green .kpi-bar > span { background: #14a06e; height: 100%; }
+  .soft.amber .kpi-bar { background: #eed7ae; }
+  .soft.amber .kpi-bar > span { height: 100%; }
+
+  /* ===== 主体三列 ===== */
+  .main-grid { height: 594px; flex: none; display: grid; grid-template-columns: 360px minmax(0, 1fr) 302px; gap: 14px; align-items: stretch; }
+  .card {
+    background: #fff; border: 1px solid #e0e7ef; border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04); min-width: 0;
+  }
+  .card-head-44 { height: 44px; flex: none; padding: 10px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-head-40 { height: 40px; flex: none; padding: 11px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-title { margin: 0; font-size: 15px; line-height: 22px; font-weight: 700; color: #1e293b; white-space: nowrap; }
+  .card-note { font-size: 12px; color: #64748b; white-space: nowrap; }
+  .card-note b { font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; font-weight: 700; color: #1e293b; }
+  .card-note.danger b { color: #b42318; }
+  .card-note.warning b { color: #a35a00; }
+
+  /* 各模块浅色页签，增加颜色区分但保持数据区干净 */
+  .service-card { border-color: #cfe7db; }
+  .service-card .card-head-44 { background: #e8f6f0; border-bottom: 1px solid #d5ece1; }
+  .service-card .card-title { color: #1b5944; }
+  .service-card .card-note { color: #3e7361; }
+  .service-card .card-note b { color: #0b6e4d; }
+  .service-card .card-note.danger { color: #a33127; }
+  .service-card .card-note.danger b { color: #b42318; }
+  .trend-card { border-color: #c9e3ea; }
+  .trend-head { background: #e8f5f8; border-bottom: 1px solid #d2e7ed; }
+  .trend-card .card-title { color: #15525e; }
+  .trend-tabs { background: #f7fbfc; border-color: #cfe3e8; }
+  .trend-card .trend-stats { color: #53727a; }
+  .trend-card .trend-stats .other b { color: #15525e; }
+  .donut-card { border-color: #c9def4; }
+  .donut-card .card-head-40 { background: #e9f3fd; border-bottom: 1px solid #d4e4f5; }
+  .donut-card .card-title { color: #254d82; }
+  .donut-card .card-note { color: #5a7291; }
+  .donut-card .donut-footer { border-top-color: #e0e9f5; color: #5b6f8a; }
+  .queue-card { border-color: #c5e4e1; }
+  .queue-card .card-head-40 { background: #e6f5f4; border-bottom: 1px solid #d0e8e6; }
+  .queue-card .card-title { color: #155c61; }
+  .queue-card .card-note { color: #3b7377; }
+  .queue-card .card-note b { color: #0f7d86; }
+  .queue-card .card-note.warning { color: #a35a00; }
+  .queue-card .card-note.warning b { color: #a35a00; }
+  .queue-card .bars-body { padding-top: 10px; }
+  .heap-card { border-color: #d3dbf2; }
+  .heap-card .card-head-40 { background: #edf1fc; border-bottom: 1px solid #dce3f6; }
+  .heap-card .card-title { color: #31447a; }
+  .heap-card .card-note { color: #5a6787; }
+  .heap-card .heap-body { padding-top: 10px; }
+
+  /* 左列：服务列表 */
+  .service-card { display: flex; flex-direction: column; overflow: hidden; }
+  .service-list { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .service-row {
+    flex: 1; min-height: 0; padding: 8px 14px; display: flex; flex-direction: column; justify-content: center; gap: 8px;
+    border-top: 1px solid #edf1f5;
+  }
+  .service-row:first-child { border-top: 0; }
+  .service-top { height: 18px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .s-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; display: inline-block; }
+  .s-dot.up { background: #16a36f; box-shadow: 0 0 0 3px rgba(22,163,111,.13); }
+  .s-dot.warn { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.16); }
+  .s-dot.down { background: #e5484d; box-shadow: 0 0 0 3px rgba(229,72,77,.16); }
+  .s-name { font-size: 13px; line-height: 18px; font-weight: 700; color: #1f2937; white-space: nowrap; }
+  .s-code { font-size: 11px; line-height: 18px; color: #94a3b8; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-state { font-size: 11px; line-height: 18px; font-weight: 600; white-space: nowrap; }
+  .s-state.warn { color: #b16504; }
+  .s-state.down { color: #c92a20; }
+  .s-chevron { width: 13px; height: 13px; color: #9aa7b6; flex: none; }
+  .service-metrics { display: grid; grid-template-columns: 1.12fr 1fr .96fr 1.04fr; gap: 8px; align-items: start; }
+  .m-item { min-width: 0; }
+  .m-line { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; line-height: 18px; height: 18px; }
+  .m-k { font-size: 11px; color: #7b8798; }
+  .m-v { font-size: 13px; font-weight: 700; color: #1f2937; }
+  .m-v.amber { color: #b16504; }
+  .m-v.muted { color: #8a97a8; font-weight: 600; }
+  .m-v.down { color: #c92a20; }
+  .m-track { margin-top: 4px; height: 4px; border-radius: 2px; background: #e8eef4; overflow: hidden; }
+  .m-track > span { display: block; height: 100%; border-radius: 2px; background: #14a06e; }
+  .service-row.down-row { background: #fff5f4; }
+  .service-row.down-row .s-name { color: #8f221a; }
+  .service-row.down-row .s-code { color: #b78782; }
+  .service-row.down-row .m-track { background: rgba(180,35,24,.13); }
+
+  /* 中列：趋势 + 两个图表 */
+  .center-col { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .trend-card { height: 326px; flex: none; display: flex; flex-direction: column; overflow: hidden; }
+  .trend-head { flex: none; padding: 12px 16px 2px; display: flex; justify-content: space-between; gap: 10px; }
+  .trend-stats { display: flex; align-items: baseline; gap: 16px; margin-top: 4px; white-space: nowrap; font-size: 12px; color: #64748b; }
+  .trend-stats .cur b { margin-left: 4px; font-size: 20px; line-height: 24px; font-weight: 700; color: #0b7a55; font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; }
+  .trend-stats .other b { margin-left: 4px; font-size: 13px; font-weight: 700; color: #1e293b; font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; }
+  .trend-tabs { flex: none; display: flex; align-items: center; gap: 2px; padding: 2px; height: 30px; border-radius: 6px; border: 1px solid #e1e8f0; background: #f3f6fa; align-self: flex-start; }
+  .trend-tab { padding: 4px 10px; border-radius: 4px; font-size: 12px; line-height: 18px; color: #475569; white-space: nowrap; }
+  .trend-tab.active { background: #fff; color: #0b7a55; font-weight: 700; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+  .trend-chart-wrap { flex: 1; min-height: 0; padding: 0 4px 6px; }
+  .trend-chart-wrap svg { width: 100%; height: 100%; display: block; }
+  .bottom-grid { height: 254px; flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .mini-card { display: flex; flex-direction: column; overflow: hidden; }
+  .donut-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 12px 2px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; min-width: 76px; }
+  .legend-row { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #475569; white-space: nowrap; }
+  .legend-row i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .legend-row b { margin-left: auto; padding-left: 14px; font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; font-weight: 700; color: #1e293b; }
+  .donut-footer { height: 36px; flex: none; border-top: 1px solid #edf1f5; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #64748b; white-space: nowrap; }
+  .donut-footer b { font-size: 13px; font-weight: 700; color: #1e293b; font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; margin: 0 2px; }
+  .bars-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 16px 13px; }
+  .bar-row { min-width: 0; }
+  .bar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 18px; height: 18px; }
+  .bar-label { font-size: 12.5px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .bar-val { font-size: 12px; font-weight: 700; color: #1e293b; font-family: "Bahnschrift", "Microsoft YaHei", sans-serif; white-space: nowrap; flex: none; }
+  .bar-val.amber { color: #b16504; }
+  .bar-track { margin-top: 4px; height: 6px; border-radius: 3px; background: #e8eef4; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; background: #14a06e; }
+  .bar-fill.amber { background: #f59e0b; }
+  .bar-fill.red { background: #e5484d; }
+  .bar-fill.teal { background: #1198a3; }
+  .bar-fill.blue { background: #5578d8; }
+
+  /* 右列 */
+  .right-col { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .attention-card { flex: none; display: flex; flex-direction: column; overflow: hidden; background: #fffbfa; border-color: #efd3cd; }
+  .attention-card .card-head-40 { background: #fcf0ec; border-bottom: 1px solid #f0ded9; }
+  .attention-card .card-title { color: #5b2a22; }
+  .attention-card .attention-list { border-top: 0; }
+  .attention-item { border-top-color: #f3e7e2; }
+  .attention-card.ok { height: 138px; background: #eaf7f1; border-color: #b3ddc5; box-shadow: 0 1px 2px rgba(14,120,85,.05); }
+  .attention-card.ok .card-head-40 { background: transparent; border-bottom: 0; }
+  .attention-card.ok .card-title { color: #19543e; }
+  .attention-card.ok .card-note { color: #2f7d62; }
+  .attention-card.ok .card-note b { color: #0b6e4d; }
+  .attention-ok { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 12px 10px; text-align: center; }
+  .attention-ok-title { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #145c3f; }
+  .attention-ok-title i { width: 7px; height: 7px; border-radius: 50%; background: #16a36f; box-shadow: 0 0 0 3px rgba(22,163,111,.15); }
+  .attention-ok-sub { font-size: 12px; color: #4f7767; }
+  .attention-list { border-top: 1px solid #edf1f5; }
+  .attention-item { display: flex; align-items: flex-start; gap: 8px; padding: 9px 14px 10px 16px; border-top: 1px solid #f3e7e2; }
+  .attention-item:first-child { border-top: 0; }
+  .attention-item > i { width: 6px; height: 6px; border-radius: 50%; margin-top: 6px; flex: none; }
+  .attention-item > i.red { background: #e5484d; box-shadow: 0 0 0 3px rgba(229,72,77,.13); }
+  .attention-item > i.amber { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.15); }
+  .attention-main { flex: 1; min-width: 0; }
+  .attention-row-1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .attention-name { font-size: 13px; line-height: 18px; font-weight: 700; color: #1f2937; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .attention-tag { font-size: 11px; line-height: 16px; font-weight: 700; flex: none; }
+  .attention-tag.red { color: #c92a20; }
+  .attention-tag.amber { color: #b16504; }
+  .attention-msg { margin-top: 2px; font-size: 12px; line-height: 18px; color: #3f4c5e; }
+  .attention-detail { margin-top: 2px; font-size: 11px; line-height: 17px; color: #7a8797; }
+  .attention-chevron { width: 13px; height: 13px; color: #9aa7b6; flex: none; margin-top: 3px; }
+  .heap-card { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .heap-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 16px 14px; }
+
+  /* SVG 图标公共 */
+  svg.ic { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const abnormal = params.get('mode') === 'abnormal';
+
+  const icon = {
+    grid: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/>',
+    folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    check: '<path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+    bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    moon: '<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.7-4L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.7 4L21 15"/><path d="M21 20v-5h-5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+  };
+  const svg = (path, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+
+  /* ====== 场景数据 ====== */
+  const normalServices = [
+    { name: '网关', code: 'pmhub-gateway', heap: 30.1, cpu: 14.1, inst: 1, pool: '未接入', supported: false },
+    { name: '认证服务', code: 'pmhub-auth', heap: 30.2, cpu: 22.8, inst: 1, pool: '3个', supported: true },
+    { name: '系统管理', code: 'pmhub-system', heap: 24.3, cpu: 18.4, inst: 1, pool: '4个', supported: true },
+    { name: '项目管理', code: 'pmhub-project', heap: 36.1, cpu: 24.5, inst: 1, pool: '4个', supported: true },
+    { name: '审批流程', code: 'pmhub-workflow', heap: 40.4, cpu: 24.4, inst: 1, pool: '5个', supported: true },
+    { name: '监控服务', code: 'pmhub-monitor', heap: 38.6, cpu: 21.1, inst: 1, pool: '3个', supported: true }
+  ];
+
+  const abnormalServices = [
+    { name: '网关', code: 'pmhub-gateway', down: true, heap: null, cpu: null, inst: 0, pool: '—', supported: false },
+    { name: '认证服务', code: 'pmhub-auth', heap: 30.2, cpu: 22.8, inst: 1, pool: '3个', supported: true },
+    { name: '系统管理', code: 'pmhub-system', warn: true, heap: 24.3, cpu: 31.8, inst: 1, pool: '4个', supported: true },
+    { name: '项目管理', code: 'pmhub-project', heap: 36.1, cpu: 24.5, inst: 1, pool: '4个', supported: true },
+    { name: '审批流程', code: 'pmhub-workflow', heap: 40.4, cpu: 24.4, inst: 1, pool: '5个', supported: true },
+    { name: '监控服务', code: 'pmhub-monitor', heap: 38.6, cpu: 21.1, inst: 1, pool: '3个', supported: true }
+  ];
+
+  const normalHeapTop = [
+    { label: '审批流程', value: '40.4%', pct: 40.4 },
+    { label: '监控服务', value: '38.6%', pct: 38.6 },
+    { label: '项目管理', value: '36.1%', pct: 36.1 },
+    { label: '认证服务', value: '30.2%', pct: 30.2 },
+    { label: '网关', value: '30.1%', pct: 30.1 }
+  ];
+  const abnormalHeapTop = [
+    { label: '审批流程', value: '40.4%', pct: 40.4 },
+    { label: '监控服务', value: '38.6%', pct: 38.6 },
+    { label: '项目管理', value: '36.1%', pct: 36.1 },
+    { label: '认证服务', value: '30.2%', pct: 30.2 },
+    { label: '系统管理', value: '24.3%', pct: 24.3 }
+  ];
+  const normalQueue = [
+    { label: '系统管理 · 任务中心聚合', value: '12%', pct: 12, tone: 'teal' },
+    { label: '认证服务 · threadPoolTaskExecutor', value: '8%', pct: 8, tone: 'teal' },
+    { label: '项目管理 · 文件导入导出', value: '6%', pct: 6, tone: 'teal' },
+    { label: '审批流程 · 通知发送', value: '3%', pct: 3, tone: 'teal' },
+    { label: '系统管理 · 文件导入导出', value: '0%', pct: 0, tone: 'teal' }
+  ];
+  const abnormalQueue = [
+    { label: '系统管理 · 任务中心聚合', value: '82%', pct: 82, tone: 'amber' },
+    { label: '认证服务 · threadPoolTaskExecutor', value: '8%', pct: 8, tone: 'teal' },
+    { label: '项目管理 · 文件导入导出', value: '6%', pct: 6, tone: 'teal' },
+    { label: '审批流程 · 通知发送', value: '3%', pct: 3, tone: 'teal' },
+    { label: '系统管理 · 文件导入导出', value: '0%', pct: 0, tone: 'teal' }
+  ];
+
+  const services = abnormal ? abnormalServices : normalServices;
+  const heapTop = abnormal ? abnormalHeapTop : normalHeapTop;
+  const queue = abnormal ? abnormalQueue : normalQueue;
+  const poolSummary = abnormal ? { total: 19, normal: 3, idle: 15, warn: 1 } : { total: 19, normal: 4, idle: 15, warn: 0 };
+  const serviceOnline = abnormal ? 5 : 6;
+  const serviceTotal = 6;
+  const instanceOnline = abnormal ? 5 : 6;
+  const instanceTotal = abnormal ? 5 : 6;
+
+  /* ====== 服务列表 ====== */
+  function renderServiceRow(s) {
+    const cls = s.down ? 'service-row down-row' : 'service-row';
+    const dot = s.down ? 'down' : s.warn ? 'warn' : 'up';
+    const state = s.down ? '<span class="s-state down">未注册</span>' : s.warn ? '<span class="s-state warn">关注</span>' : '';
+    const heapText = s.heap == null ? '—' : `${s.heap.toFixed(1)}%`;
+    const cpuText = s.cpu == null ? '—' : `${s.cpu.toFixed(1)}%`;
+    const heapValCls = s.down ? 'm-v down' : 'm-v';
+    const cpuValCls = s.down ? 'm-v down' : 'm-v';
+    const instCls = s.down ? 'm-v down' : 'm-v';
+    const poolCls = s.down ? 'm-v muted' : s.warn ? 'm-v amber' : s.supported ? 'm-v' : 'm-v muted';
+    const heapBar = s.down
+      ? '<div class="m-track"><span style="width:0%"></span></div>'
+      : `<div class="m-track"><span style="width:${Math.max(0, Math.min(100, s.heap))}%"></span></div>`;
+    return `
+      <div class="${cls}">
+        <div class="service-top">
+          <i class="s-dot ${dot}"></i>
+          <span class="s-name">${s.name}</span>
+          <span class="s-code mono">${s.code}</span>
+          ${state}
+          ${svg(icon.chevron, 'ic s-chevron')}
+        </div>
+        <div class="service-metrics">
+          <div class="m-item">
+            <div class="m-line"><span class="m-k">堆内存</span><b class="m-v num ${s.down ? 'down' : ''}">${heapText}</b></div>
+            ${heapBar}
+          </div>
+          <div class="m-item">
+            <div class="m-line"><span class="m-k">CPU</span><b class="num ${cpuValCls}">${cpuText}</b></div>
+          </div>
+          <div class="m-item">
+            <div class="m-line"><span class="m-k">实例</span><b class="num ${instCls}">${s.inst}</b></div>
+          </div>
+          <div class="m-item">
+            <div class="m-line"><span class="m-k">线程池</span><b class="num ${poolCls}">${s.pool}</b></div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ====== 趋势图 ====== */
+  function renderTrend() {
+    const W = 486, H = 248;
+    const P = { left: 40, right: 16, top: 14, bottom: 26 };
+    const innerW = W - P.left - P.right;
+    const innerH = H - P.top - P.bottom;
+    const yMin = 30, yMax = 36;
+    const vals = abnormal ? [30.9, 31.4, 32.6, 33.4, 32.8, 33.1] : [30.9, 31.6, 32.7, 33.4, 32.8, 33.3];
+    const times = ['09:44', '09:56', '10:08', '10:20', '10:32'];
+    const xAt = (i) => P.left + innerW * (i / (vals.length - 1));
+    const yAt = (v) => P.top + innerH * (1 - (v - yMin) / (yMax - yMin));
+    const linePts = vals.map((v, i) => [xAt(i), yAt(v)]);
+    // 平滑曲线
+    let line = '';
+    linePts.forEach((p, i) => {
+      if (i === 0) { line += `M ${p[0].toFixed(1)} ${p[1].toFixed(1)}`; return; }
+      const prev = linePts[i - 1];
+      const cx = (prev[0] + p[0]) / 2;
+      line += ` C ${cx.toFixed(1)} ${prev[1].toFixed(1)}, ${cx.toFixed(1)} ${p[1].toFixed(1)}, ${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    });
+    const area = `${line} L ${xAt(vals.length - 1).toFixed(1)} ${(P.top + innerH).toFixed(1)} L ${P.left} ${(P.top + innerH).toFixed(1)} Z`;
+    const last = linePts[linePts.length - 1];
+    const cur = vals[vals.length - 1].toFixed(1);
+    const yTicks = [30, 32, 34, 36];
+    const grid = yTicks.map((t) => {
+      const y = yAt(t).toFixed(1);
+      return `<line x1="${P.left}" y1="${y}" x2="${W - P.right}" y2="${y}" stroke="#e8eef4" stroke-width="1"/>
+              <text x="${P.left - 9}" y="${Number(y) + 4}" text-anchor="end" font-size="11.5" fill="#7b8798" font-family="Bahnschrift, Microsoft YaHei, sans-serif">${t}%</text>`;
+    }).join('');
+    const xLabels = times.map((t, i) => {
+      const x = P.left + innerW * (i / (times.length - 1));
+      const anchor = i === 0 ? 'start' : i === times.length - 1 ? 'end' : 'middle';
+      const fill = i === times.length - 1 ? '#0b7a55' : '#7b8798';
+      const weight = i === times.length - 1 ? '700' : '500';
+      return `<text x="${x.toFixed(1)}" y="${H - 7}" text-anchor="${anchor}" font-size="11.5" font-weight="${weight}" fill="${fill}" font-family="Bahnschrift, Microsoft YaHei, sans-serif">${t}</text>`;
+    }).join('');
+    return `
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="在线服务平均堆使用率趋势">
+        <defs>
+          <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#16a36f" stop-opacity="0.24"/>
+            <stop offset="100%" stop-color="#16a36f" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        ${grid}
+        <path d="${area}" fill="url(#trendFill)"/>
+        <path d="${line}" fill="none" stroke="#12a06b" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.6" fill="#12a06b" stroke="#fff" stroke-width="2"/>
+        <text x="${(last[0] - 8).toFixed(1)}" y="${(last[1] - 10).toFixed(1)}" text-anchor="end" font-size="12.5" font-weight="700" fill="#0b7a55" font-family="Bahnschrift, Microsoft YaHei, sans-serif">当前 ${cur}%</text>
+        ${xLabels}
+      </svg>`;
+  }
+
+  /* ====== 环形图 ====== */
+  function renderDonut() {
+    const R = 42, C = 2 * Math.PI * R;
+    const segs = [
+      { val: poolSummary.normal, color: '#14a06e' },
+      { val: poolSummary.warn, color: '#f59e0b' },
+      { val: poolSummary.idle, color: '#8bb7e6' }
+    ];
+    let offset = 0;
+    const rings = segs.filter(s => s.val > 0).map((s) => {
+      const len = (s.val / poolSummary.total) * C;
+      const el = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${s.color}" stroke-width="14" stroke-dasharray="${(len - 1.5).toFixed(2)} ${(C - len + 1.5).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 60 60)"/>`;
+      offset += len;
+      return el;
+    }).join('');
+    const legend = [
+      { label: '正常', val: poolSummary.normal, color: '#14a06e' },
+      { label: '空闲', val: poolSummary.idle, color: '#8bb7e6' },
+      { label: '关注', val: poolSummary.warn, color: '#f59e0b' }
+    ].map(item => `
+      <div class="legend-row"><i style="background:${item.color}"></i><span>${item.label}</span><b>${item.val}</b></div>`).join('');
+    return `
+      <div class="donut-body">
+        <svg width="120" height="120" viewBox="0 0 120 120" aria-label="线程池状态分布">
+          <circle cx="60" cy="60" r="${R}" fill="none" stroke="#e8eef4" stroke-width="14"/>
+          ${rings}
+          <text x="60" y="59" text-anchor="middle" font-size="22" font-weight="700" fill="#1e293b" font-family="Bahnschrift, Microsoft YaHei, sans-serif">${poolSummary.total}</text>
+          <text x="60" y="75" text-anchor="middle" font-size="10.5" fill="#7b8798">业务线程池</text>
+        </svg>
+        <div class="donut-legend">${legend}</div>
+      </div>`;
+  }
+
+  /* ====== 条形列表 ====== */
+  function renderBars(items, toneByItem = false) {
+    return items.map((it) => {
+      const tone = toneByItem ? it.tone : (it.pct >= 85 ? 'red' : it.pct >= 80 ? 'amber' : 'blue');
+      const valCls = tone === 'amber' || tone === 'red' ? 'bar-val ' + (tone === 'amber' ? 'amber' : '') : 'bar-val';
+      return `
+        <div class="bar-row">
+          <div class="bar-top"><span class="bar-label" title="${it.label}">${it.label}</span><span class="${valCls}">${it.value}</span></div>
+          <div class="bar-track"><div class="bar-fill ${tone}" style="width:${Math.max(0, Math.min(100, it.pct))}%"></div></div>
+        </div>`;
+    }).join('');
+  }
+
+  /* ====== 需关注 ====== */
+  function renderAttention() {
+    if (!abnormal) {
+      return `
+        <div class="attention-card ok">
+          <div class="card-head-40"><h3 class="card-title">需关注</h3><span class="card-note"><b>0</b> 项</span></div>
+          <div class="attention-ok">
+            <span class="attention-ok-title"><i></i>暂无异常</span>
+            <span class="attention-ok-sub">服务状态、线程池与 JVM 内存均在正常范围</span>
+          </div>
+        </div>`;
+    }
+    const items = [
+      { tone: 'red', name: '网关 · 服务未注册', tag: '异常', tagCls: 'red', msg: '服务未在注册中心发现实例', detail: '请检查服务进程、Nacos 注册状态与网络连通性' },
+      { tone: 'amber', name: '系统管理 · 任务中心聚合', tag: '关注', tagCls: 'amber', msg: '队列水位 82%（41 / 50）', detail: '任务积压速度超过处理速度，建议检查该线程池负责的业务任务' }
+    ];
+    return `
+      <div class="attention-card">
+        <div class="card-head-40"><h3 class="card-title">需关注</h3><span class="card-note danger"><b>2</b> 项</span></div>
+        <div class="attention-list">
+          ${items.map(it => `
+            <div class="attention-item">
+              <i class="${it.tone}"></i>
+              <div class="attention-main">
+                <div class="attention-row-1"><span class="attention-name">${it.name}</span><span class="attention-tag ${it.tagCls}">${it.tag}</span></div>
+                <div class="attention-msg">${it.msg}</div>
+                <div class="attention-detail">${it.detail}</div>
+              </div>
+              ${svg(icon.chevron, 'ic attention-chevron')}
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  /* ====== KPI ====== */
+  function renderKpi() {
+    const serviceKpiState = abnormal ? '<span class="kpi-state"><i></i>异常</span>' : '<span class="kpi-state"><i></i>正常</span>';
+    const serviceCard = abnormal
+      ? `<section class="kpi-card solid red">
+           <div class="kpi-top"><span class="kpi-label">服务在线</span>${serviceKpiState}</div>
+           <div class="kpi-value"><b class="num">5</b><span class="suffix num">/ 6</span></div>
+           <div class="kpi-sub">1 个服务未在线 · 网关未注册</div>
+           <div class="kpi-bar"><span style="width:83.3%"></span></div>
+         </section>`
+      : `<section class="kpi-card solid green">
+           <div class="kpi-top"><span class="kpi-label">服务在线</span>${serviceKpiState}</div>
+           <div class="kpi-value"><b class="num">6</b><span class="suffix num">/ 6</span></div>
+           <div class="kpi-sub">全部服务运行正常</div>
+           <div class="kpi-bar"><span style="width:100%"></span></div>
+         </section>`;
+    const instanceCard = `<section class="kpi-card solid green">
+        <div class="kpi-top"><span class="kpi-label">实例在线</span><span class="kpi-state"><i></i>正常</span></div>
+        <div class="kpi-value"><b class="num">${instanceOnline}</b><span class="suffix num">/ ${instanceTotal}</span></div>
+        <div class="kpi-sub">${instanceOnline} 个实例均已接入采集</div>
+        <div class="kpi-bar"><span style="width:100%"></span></div>
+      </section>`;
+    const poolCard = abnormal
+      ? `<section class="kpi-card soft amber">
+           <div class="kpi-top"><span class="kpi-label">需关注线程池</span><span class="kpi-state"><i></i>预警</span></div>
+           <div class="kpi-value"><b class="num">1</b><span class="suffix num">/ 19</span></div>
+           <div class="kpi-sub">警告 1 · 正常 3 · 空闲 15</div>
+           <div class="kpi-bar"><span style="width:5.3%;background:#f59e0b"></span><span style="width:15.8%;background:#14a06e"></span><span style="width:78.9%;background:#b8cde2"></span></div>
+         </section>`
+      : `<section class="kpi-card soft green">
+           <div class="kpi-top"><span class="kpi-label">需关注线程池</span><span class="kpi-state"><i></i>正常</span></div>
+           <div class="kpi-value"><b class="num">0</b><span class="suffix num">/ 19</span></div>
+           <div class="kpi-sub">正常 4 · 空闲 15</div>
+           <div class="kpi-bar"><span style="width:21.1%"></span><span style="width:78.9%;background:#b8cde2"></span></div>
+         </section>`;
+    const heapCard = `<section class="kpi-card soft green">
+        <div class="kpi-top"><span class="kpi-label">最高堆使用率</span><span class="kpi-state"><i></i>正常</span></div>
+        <div class="kpi-value"><b class="num">40.4%</b></div>
+        <div class="kpi-sub">审批流程 · 207 / 512 MB</div>
+        <div class="kpi-bar"><span style="width:40.4%"></span></div>
+      </section>`;
+    const rejectCard = `<section class="kpi-card soft green">
+        <div class="kpi-top"><span class="kpi-label">线程池累计拒绝</span><span class="kpi-state"><i></i>正常</span></div>
+        <div class="kpi-value"><b class="num">0</b><span class="suffix">次</span></div>
+        <div class="kpi-sub">累计提交 1,378 次</div>
+        <div class="kpi-bar"><span style="width:0%"></span></div>
+      </section>`;
+    return serviceCard + instanceCard + poolCard + heapCard + rejectCard;
+  }
+
+  const statusText = abnormal ? '1 个服务未在线 · 1 个线程池需关注' : '运行正常';
+  const statusCls = abnormal ? 'dot-bad' : 'dot-ok';
+  const serviceListHeader = abnormal
+    ? `<span class="card-note danger"><b>5</b> / 6 在线 · 5 实例</span>`
+    : `<span class="card-note"><b>6</b> / 6 在线 · 6 实例</span>`;
+  const queueMax = abnormal ? '82%' : '12%';
+  const queueMaxCls = abnormal ? 'card-note warning' : 'card-note';
+  const heapMax = abnormal ? '40.4%' : '40.4%';
+  const trendCur = abnormal ? '33.1%' : '33.3%';
+  const trendMax = '33.4%';
+  const trendMin = '30.9%';
+  const trendLabels = abnormal ? ['09:42', '09:55', '10:08', '10:21', '10:34'] : ['09:44', '09:56', '10:08', '10:20', '10:32'];
+
+  document.getElementById('root').innerHTML = `
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <rect x="1" y="1" width="5" height="5" rx="1.2" fill="#5b5ce2"/>
+          <rect x="8" y="1" width="5" height="5" rx="1.2" fill="#8b8cf0"/>
+          <rect x="15" y="1" width="5" height="5" rx="1.2" fill="#5b5ce2"/>
+          <rect x="1" y="8" width="5" height="5" rx="1.2" fill="#8b8cf0"/>
+          <rect x="8" y="8" width="5" height="5" rx="1.2" fill="#5b5ce2"/>
+          <rect x="15" y="8" width="5" height="5" rx="1.2" fill="#8b8cf0"/>
+          <rect x="1" y="15" width="5" height="5" rx="1.2" fill="#5b5ce2"/>
+          <rect x="8" y="15" width="5" height="5" rx="1.2" fill="#8b8cf0"/>
+          <rect x="15" y="15" width="5" height="5" rx="1.2" fill="#5b5ce2"/>
+        </svg>
+        <span class="brand-name">pmhub</span>
+      </div>
+      <nav class="nav">
+        <div class="nav-item">${svg(icon.grid)}<span>工作台</span></div>
+        <div class="nav-item">${svg(icon.folder)}<span>项目管理</span>${svg(icon.chevron, 'ic chev')}</div>
+        <div class="nav-item">${svg(icon.file)}<span>测试管理</span>${svg(icon.chevron, 'ic chev')}</div>
+        <div class="nav-item">${svg(icon.check)}<span>申报审批</span>${svg(icon.chevron, 'ic chev')}</div>
+        <div class="nav-item">${svg(icon.bell)}<span>提醒中心</span></div>
+        <div class="nav-item active">${svg(icon.monitor)}<span>监控中心</span></div>
+        <div class="nav-item">${svg(icon.settings)}<span>系统管理</span>${svg(icon.chevron, 'ic chev')}</div>
+      </nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="crumb">
+          ${svg(icon.menu)}
+          <span>管理后台</span><span class="sep">/</span><span>监控中心</span><span class="sep">/</span><b>运行与业务监控</b>
+        </div>
+        <div class="top-right">
+          ${svg(icon.sun)}${svg(icon.moon)}${svg(icon.bell)}
+          <div class="user"><span class="avatar">周</span><span>周滔</span>${svg(icon.chevron, 'ic')}</div>
+        </div>
+      </header>
+      <main class="content">
+        <div class="page-head">
+          <div class="page-head-left">
+            <h1>监控中心</h1>
+            <span class="page-sub">服务运行状态 · JVM 内存 · 业务线程池</span>
+            <span class="overall-status ${statusCls}"><i></i>${statusText}</span>
+          </div>
+          <div class="head-actions">
+            <span class="switch"><span class="switch-track"></span>每 15 秒自动刷新</span>
+            <span class="updated">更新于 10:34:57</span>
+            <span class="refresh-btn">${svg(icon.refresh)}刷新</span>
+          </div>
+        </div>
+
+        <div class="kpi-row">${renderKpi()}</div>
+
+        <div class="main-grid">
+          <section class="card service-card">
+            <div class="card-head-44">
+              <h3 class="card-title">服务列表</h3>
+              ${serviceListHeader}
+            </div>
+            <div class="service-list">${services.map(renderServiceRow).join('')}</div>
+          </section>
+
+          <div class="center-col">
+            <section class="card trend-card">
+              <div class="trend-head">
+                <div>
+                  <h3 class="card-title">在线服务平均堆使用率</h3>
+                  <div class="trend-stats">
+                    <span class="cur">当前<b>${trendCur}</b></span>
+                    <span class="other">最高<b>${trendMax}</b></span>
+                    <span class="other">最低<b>${trendMin}</b></span>
+                  </div>
+                </div>
+                <div class="trend-tabs">
+                  <span class="trend-tab active">堆使用率</span>
+                  <span class="trend-tab">系统 CPU</span>
+                  <span class="trend-tab">队列水位</span>
+                </div>
+              </div>
+              <div class="trend-chart-wrap">${renderTrend()}</div>
+            </section>
+
+            <div class="bottom-grid">
+              <section class="card mini-card donut-card">
+                <div class="card-head-40">
+                  <h3 class="card-title">线程池状态分布</h3>
+                  <span class="card-note">共 <b>${poolSummary.total}</b> 个</span>
+                </div>
+                ${renderDonut()}
+                <div class="donut-footer">
+                  <span>累计拒绝<b>0</b>次</span>
+                  <span>累计提交<b>1,378</b>次</span>
+                </div>
+              </section>
+              <section class="card mini-card queue-card">
+                <div class="card-head-40">
+                  <h3 class="card-title">队列水位 TOP 5</h3>
+                  <span class="${queueMaxCls}">最高 <b>${queueMax}</b></span>
+                </div>
+                <div class="bars-body">${renderBars(queue, true)}</div>
+              </section>
+            </div>
+          </div>
+
+          <div class="right-col">
+            ${renderAttention()}
+            <section class="card heap-card">
+              <div class="card-head-40">
+                <h3 class="card-title">堆使用率 TOP 5</h3>
+                <span class="card-note">最高 <b>${heapMax}</b></span>
+              </div>
+              <div class="heap-body">${renderBars(heapTop, false)}</div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>`;
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.workflow.notify.mapper.NotifyOutboxMapper">
+
+    <!-- 捞一批到点待发的记录，按创建时间升序保证发送顺序 -->
+    <select id="selectCandidates" resultType="com.laigeoffer.pmhub.workflow.notify.domain.NotifyOutbox">
+        select id, biz_type, biz_id, round, channel,
+               receiver_id, receiver_name, receiver_addr, title, content,
+               status, retry_count, next_time, error_msg, sent_time,
+               created_time, updated_time
+          from pmhub_notify_outbox
+         where status = 0
+           and retry_count &lt; #{maxRetry}
+           and (next_time is null or next_time &lt;= now())
+         order by created_time asc
+         limit #{limit}
+    </select>
+
+    <!-- 发送前占用：next_time 推到未来，条件更新成功才继续发送 -->
+    <update id="claim">
+        update pmhub_notify_outbox
+        set next_time = #{lockUntil},
+            updated_time = now()
+        where id = #{id}
+          and status = 0
+          and (next_time is null or next_time &lt;= now())
+    </update>
+
+    <!-- 发送成功：按 id 更新终态，清理错误原因和下次时间 -->
+    <update id="markSent">
+        update pmhub_notify_outbox
+        set status       = 1,
+            sent_time    = now(),
+            next_time    = null,
+            error_msg    = null,
+            updated_time = now()
+        where id = #{id}
+    </update>
+
+    <!-- 记录失败：重试次数自增，next_time 为空表示转人工 -->
+    <update id="markFailed">
+        update pmhub_notify_outbox
+        set status       = #{status},
+            retry_count  = retry_count + 1,
+            next_time    = #{nextTime},
+            error_msg    = #{error},
+            updated_time = now()
+        where id = #{id}
+    </update>
+
+    <!-- 跳过：无邮箱或地址不可用，不重试 -->
+    <update id="markSkipped">
+        update pmhub_notify_outbox
+        set status       = 3,
+            next_time    = null,
+            error_msg    = #{reason},
+            updated_time = now()
+        where id = #{id}
+    </update>
+
+    <!-- 回填收件地址，姓名不覆盖已有快照 -->
+    <update id="fillReceiver">
+        update pmhub_notify_outbox
+        set receiver_addr = #{addr},
+            receiver_name = coalesce(receiver_name, #{name}),
+            updated_time  = now()
+        where id = #{id}
+    </update>
+
+    <!-- 人工重发：只允许失败待处理（2）重置为待发送（0） -->
+    <update id="reset">
+        update pmhub_notify_outbox
+        set status       = 0,
+            retry_count  = 0,
+            next_time    = null,
+            error_msg    = null,
+            updated_time = now()
+        where id = #{id}
+          and status = 2
+    </update>
+
+    <!-- 清理已发送（1）和已跳过（3）且超过保留期的记录 -->
+    <delete id="deleteFinishedBefore">
+        delete from pmhub_notify_outbox
+         where status in (1, 3)
+           and updated_time &lt; #{before}
+         limit #{limit}
+    </delete>
+
+</mapper>

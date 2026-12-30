@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.project.landing.mapper.ProjectLandingTaskMapper">
+
+    <select id="selectCandidates" resultType="com.laigeoffer.pmhub.project.landing.domain.ProjectLandingTask">
+        select id,
+               apply_id       as applyId,
+               apply_no       as applyNo,
+               type_code      as typeCode,
+               title,
+               post_action    as postAction,
+               payload_json   as payloadJson,
+               status,
+               retry_count    as retryCount,
+               next_time      as nextTime,
+               last_error     as lastError,
+               project_id     as projectId,
+               created_time   as createdTime,
+               updated_time   as updatedTime,
+               finished_time  as finishedTime
+        from pmhub_project_landing_task
+        where status = 0
+          and (next_time is null or next_time &lt;= now())
+        order by created_time asc
+        limit #{limit}
+    </select>
+
+    <update id="claim">
+        update pmhub_project_landing_task
+        set next_time  = #{lockUntil},
+            updated_time = now()
+        where id = #{id}
+          and status = 0
+          and (next_time is null or next_time &lt;= now())
+    </update>
+
+    <update id="markSuccess">
+        update pmhub_project_landing_task
+        set status        = 1,
+            project_id    = #{projectId},
+            last_error    = null,
+            next_time     = null,
+            finished_time = #{finishedTime},
+            updated_time  = now()
+        where id = #{id}
+          and status = 0
+    </update>
+
+    <update id="markFailed">
+        update pmhub_project_landing_task
+        set status        = #{status},
+            retry_count   = retry_count + 1,
+            next_time     = #{nextTime},
+            last_error    = #{error},
+            finished_time = #{finishedTime},
+            updated_time  = now()
+        where id = #{id}
+          and status = 0
+    </update>
+
+    <update id="resetForRetry">
+        update pmhub_project_landing_task
+        set status        = 0,
+            retry_count   = 0,
+            next_time     = null,
+            last_error    = null,
+            finished_time = null,
+            updated_time  = now()
+        where id = #{id}
+          and status = 2
+    </update>
+</mapper>

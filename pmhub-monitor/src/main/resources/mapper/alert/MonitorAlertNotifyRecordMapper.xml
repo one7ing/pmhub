@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.monitor.alert.mapper.MonitorAlertNotifyRecordMapper">
+
+    <sql id="Base_Column_List">
+        id, alert_id, channel_code, channel_name, status, target_summary, message,
+        retry_count, last_attempt_at, sent_at, next_retry_at, created_at, updated_at
+    </sql>
+
+    <select id="selectByAlertAndChannel"
+            resultType="com.laigeoffer.pmhub.monitor.alert.domain.MonitorAlertNotifyRecord">
+        select <include refid="Base_Column_List"/>
+          from mon_alert_notify_record
+         where alert_id = #{alertId}
+           and channel_code = #{channelCode}
+         limit 1
+    </select>
+
+    <select id="selectByAlertId"
+            resultType="com.laigeoffer.pmhub.monitor.alert.domain.MonitorAlertNotifyRecord">
+        select <include refid="Base_Column_List"/>
+          from mon_alert_notify_record
+         where alert_id = #{alertId}
+         order by id asc
+    </select>
+
+    <select id="selectByAlertIds"
+            resultType="com.laigeoffer.pmhub.monitor.alert.domain.MonitorAlertNotifyRecord">
+        select <include refid="Base_Column_List"/>
+          from mon_alert_notify_record
+         where alert_id in
+        <foreach collection="alertIds" item="alertId" open="(" separator="," close=")">
+            #{alertId}
+        </foreach>
+         order by alert_id asc, id asc
+    </select>
+
+    <delete id="deleteByAlertIds">
+        delete from mon_alert_notify_record
+         where alert_id in
+        <foreach collection="alertIds" item="alertId" open="(" separator="," close=")">
+            #{alertId}
+        </foreach>
+    </delete>
+
+    <select id="selectLatestPerChannel"
+            resultType="com.laigeoffer.pmhub.monitor.alert.domain.MonitorAlertNotifyRecord">
+        select <include refid="Base_Column_List"/>
+          from (
+                select n.*,
+                       row_number() over (
+                           partition by n.channel_code
+                           order by coalesce(n.last_attempt_at, n.created_at) desc, n.id desc
+                       ) as rn
+                  from mon_alert_notify_record n
+               ) latest
+         where latest.rn = 1
+    </select>
+
+    <select id="selectLatestByChannelSince"
+            resultType="com.laigeoffer.pmhub.monitor.alert.domain.MonitorAlertNotifyRecord">
+        select <include refid="Base_Column_List"/>
+          from mon_alert_notify_record
+         where channel_code = #{channelCode}
+           and coalesce(last_attempt_at, created_at) &gt;= #{since}
+         order by coalesce(last_attempt_at, created_at) desc, id desc
+         limit 1
+    </select>
+</mapper>

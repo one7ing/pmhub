@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.workflow.apply.mapper.ApprovalNodeMapper">
+
+    <sql id="nodeColumns">
+        id            as id,
+        apply_id      as applyId,
+        round         as round,
+        seq           as seq,
+        node_code     as nodeCode,
+        node_name     as nodeName,
+        multi_mode    as multiMode,
+        approver_order as approverOrder,
+        approver_id   as approverId,
+        approver_name as approverName,
+        status        as status,
+        comment       as comment,
+        handle_time   as handleTime,
+        created_time  as createdTime
+    </sql>
+
+    <!-- 条件通过：必须仍为待处理才能改，影响 0 行即视为已处理 -->
+    <update id="passIfPending">
+        update pmhub_approval_node
+        set status = 1,
+            comment = #{comment},
+            handle_time = now()
+        where id = #{id}
+          and approver_id = #{approverId}
+          and status = 0
+    </update>
+
+    <!-- 条件驳回：必须仍为待处理才能改 -->
+    <update id="rejectIfPending">
+        update pmhub_approval_node
+        set status = 2,
+            comment = #{comment},
+            handle_time = now()
+        where id = #{id}
+          and approver_id = #{approverId}
+          and status = 0
+    </update>
+
+    <!-- 主表行锁下的当前读：锁定并取回本轮全部审批人行 -->
+    <select id="selectRoundRowsForUpdate"
+            resultType="com.laigeoffer.pmhub.workflow.apply.domain.ApprovalNode">
+        select <include refid="nodeColumns"/>
+        from pmhub_approval_node
+        where apply_id = #{applyId}
+          and round = #{round}
+        order by seq asc, approver_order asc, approver_id asc
+        for update
+    </select>
+
+    <select id="selectByRoundOrdered"
+            resultType="com.laigeoffer.pmhub.workflow.apply.domain.ApprovalNode">
+        select <include refid="nodeColumns"/>
+        from pmhub_approval_node
+        where apply_id = #{applyId}
+          and round = #{round}
+        order by seq asc, approver_order asc, approver_id asc
+    </select>
+
+    <select id="selectByApplyOrdered"
+            resultType="com.laigeoffer.pmhub.workflow.apply.domain.ApprovalNode">
+        select <include refid="nodeColumns"/>
+        from pmhub_approval_node
+        where apply_id = #{applyId}
+        order by round asc, seq asc, approver_order asc, approver_id asc
+    </select>
+
+    <select id="selectCurrentUserRow"
+            resultType="com.laigeoffer.pmhub.workflow.apply.domain.ApprovalNode">
+        select <include refid="nodeColumns"/>
+        from pmhub_approval_node
+        where apply_id = #{applyId}
+          and round = #{round}
+          and node_code = #{nodeCode}
+          and approver_id = #{approverId}
+        order by approver_order asc
+        limit 1
+    </select>
+
+    <!-- 或签一人通过，取消同节点其余待处理行 -->
+    <update id="cancelOtherPending">
+        update pmhub_approval_node
+        set status = 3,
+            handle_time = now()
+        where apply_id = #{applyId}
+          and round = #{round}
+          and node_code = #{nodeCode}
+          and status = 0
+          and id &lt;&gt; #{excludeId}
+    </update>
+
+    <!-- 驳回或撤回：本轮待处理/等待中/未开始统一置为已取消，已通过或已驳回的历史行保留 -->
+    <update id="cancelRoundPending">
+        update pmhub_approval_node
+        set status = 3,
+            handle_time = now()
+        where apply_id = #{applyId}
+          and round = #{round}
+          and status in (0, 5, 6)
+    </update>
+
+    <!-- 激活后续节点：单人/会签/或签所有未开始行改为待处理 -->
+    <update id="activateNodeAll">
+        update pmhub_approval_node
+        set status = 0
+        where apply_id = #{applyId}
+          and round = #{round}
+          and node_code = #{nodeCode}
+          and status = 6
+    </update>
+
+    <!-- 激活后续节点：依次审批只激活 order=1，其余未开始行进入等待中 -->
+    <update id="activateNodeSequential">
+        update pmhub_approval_node
+        set status = case when approver_order = 1 then 0 else 5 end
+        where apply_id = #{applyId}
+          and round = #{round}
+          and node_code = #{nodeCode}
+          and status = 6
+    </update>
+
+    <!-- 依次审批：激活下一个等待中的审批人 -->
+    <update id="activateWaiting">
+        update pmhub_approval_node
+        set status = 0
+        where id = #{id}
+          and status = 5
+    </update>
+
+    <!-- 快照口径待办数：只看本轮当前节点且本人待处理 -->
+    <select id="countTodoByApprover" resultType="int">
+        select count(1)
+        from pmhub_approval_node n
+        join pmhub_apply a
+          on a.id = n.apply_id
+         and a.round = n.round
+        where n.approver_id = #{approverId}
+          and n.status = 0
+          and n.node_code = a.current_node
+          and a.status = 'PENDING'
+          and a.deleted = 0
+    </select>
+
+</mapper>

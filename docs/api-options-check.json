@@ -1,0 +1,1703 @@
+[
+  {
+    "path": "/auth/login",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/auth/logout",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/achievement/add",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/achievement/delete",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/achievement/edit",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/achievement/page",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/achievement/project/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/project/achievement/types",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/add",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/archive",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/cancelArchive",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/cancelCollect",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/change/context",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/cockpit/stats",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/collect",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/delete",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/detail",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/detail/taskList",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/doing",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/edit",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/expense/add",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/expense/delete",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/expense/items",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/expense/page",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/expense/summary",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/file/batchDownload",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/file/delete",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/file/download",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/file/list",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/file/rename",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/file/switch-latest",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/file/upload",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/file/versions",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/inviteMemberList",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/ledger/detail/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/project/ledger/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/ledger/milestone/audit",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/ledger/milestone/submit",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/ledger/page",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/ledger/report/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/project/ledger/stats",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/ledger/terminate/apply",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/ledger/terminate/audit",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/list",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/log/list",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/member/list",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/member/queryUserListById",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/notify/handle",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/notify/my",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/notify/page",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/notify/read",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/notify/scan",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/notify/stats",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/queryAllProject",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/queryMyTaskList",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/queryUserList",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/quit",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/removeMemberList",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/review/assign",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/review/expert/candidates",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/review/form/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/project/review/item/delete/{}",
+    "method": "POST",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/project/review/item/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/review/item/save",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/review/my",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/review/project/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/project/review/ranking",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/review/stats",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/review/submit",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/review/unassign/{}",
+    "method": "POST",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/project/select",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/stage/add",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/stage/delete",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/stage/edit",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/stage/list",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/statistics",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/add",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/addChildTask",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/addComment",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/burnDownChart",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/delete",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/dependency",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/dependency/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/dependency/{}",
+    "method": "DELETE",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/project/task/detail",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/downloadTaskTemplate",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/edit",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/exportAll",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/file/downloadTemplate",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/import",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/list",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/log/list",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/queryChildTask",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/queryExecutorList",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/queryUserList",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/schedule/duration",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/schedule/gantt",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/schedule/milestone",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/schedule/recalc",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/task/situation",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/project/taskStatisticsByDate",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/config",
+    "method": "POST",
+    "status": 200,
+    "allow": "PUT,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/config",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/config/configKey/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/config/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "GET,HEAD,POST,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/config/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/config/refreshCache",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/config/{}",
+    "method": "DELETE",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/config/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/dept",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dept",
+    "method": "PUT",
+    "status": 200,
+    "allow": "POST,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dept/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dept/list/exclude/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/dept/{}",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/dept/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/dict/data",
+    "method": "POST",
+    "status": 200,
+    "allow": "PUT,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/data",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/data/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/data/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/data/type/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/dict/data/varList",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/data/{}",
+    "method": "DELETE",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/dict/data/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/dict/type",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/type",
+    "method": "PUT",
+    "status": 200,
+    "allow": "POST,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/type/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/type/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/type/optionselect",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/type/refreshCache",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/dict/type/{}",
+    "method": "DELETE",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/dict/type/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/file/download",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/file/download/resource",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/file/upload",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/file/uploads",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/menu",
+    "method": "POST",
+    "status": 200,
+    "allow": "PUT,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/menu",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/menu/getRouters",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/menu/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/menu/roleMenuTreeselect/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/menu/treeselect",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/menu/{}",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/menu/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/monitor/logininfor/clean",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/monitor/logininfor/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/monitor/logininfor/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/monitor/logininfor/unlock/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/monitor/logininfor/{}",
+    "method": "DELETE",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/monitor/operlog/clean",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/monitor/operlog/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/monitor/operlog/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/monitor/operlog/{}",
+    "method": "DELETE",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/notice",
+    "method": "POST",
+    "status": 200,
+    "allow": "PUT,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/notice",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/notice/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/notice/{}",
+    "method": "DELETE",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/notice/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/post",
+    "method": "POST",
+    "status": 200,
+    "allow": "PUT,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/post",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/post/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/post/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/post/optionselect",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/post/{}",
+    "method": "DELETE",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/post/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/role",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role",
+    "method": "PUT",
+    "status": 200,
+    "allow": "POST,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/authUser/allocatedList",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/authUser/cancel",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/authUser/cancelAll",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/authUser/selectAll",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/authUser/unallocatedList",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/changeStatus",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/dataScope",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/deptTree/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/role/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/optionselect",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/role/{}",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/role/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/user",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user",
+    "method": "PUT",
+    "status": 200,
+    "allow": "POST,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/authRole",
+    "method": "PUT",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/authRole/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/user/changeStatus",
+    "method": "PUT",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/deptTree",
+    "method": "GET",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "DELETE,POST,GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/getInfo",
+    "method": "GET",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/importData",
+    "method": "POST",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/importTemplate",
+    "method": "POST",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/profile",
+    "method": "GET",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/profile",
+    "method": "PUT",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/profile/avatar",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/profile/updatePwd",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/resetPwd",
+    "method": "PUT",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/system/user/{}",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/system/user/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/apply/approver-candidates",
+    "method": "GET",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/apply/cockpit/stats",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/apply/dashboard",
+    "method": "GET",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/apply/export",
+    "method": "POST",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/apply/file/download/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/apply/file/list/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/apply/file/upload",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/apply/page",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/apply/project-sync/pending",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/apply/save",
+    "method": "POST",
+    "status": 200,
+    "allow": "DELETE,GET,HEAD,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/apply/todo",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/apply/todo-count",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,DELETE,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/apply/{}",
+    "method": "DELETE",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/apply/{}",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/apply/{}/approve",
+    "method": "POST",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/apply/{}/reject",
+    "method": "POST",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/apply/{}/retry-project",
+    "method": "POST",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/apply/{}/submit",
+    "method": "POST",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/apply/{}/timeline",
+    "method": "GET",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/apply/{}/withdraw",
+    "method": "POST",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/approval-flow",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/approval-flow/active",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/approval-flow/save",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/change/candidates",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/change/page",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/change/project/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/change/save",
+    "method": "POST",
+    "status": 200,
+    "allow": "POST,GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/change/types",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/change/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/change/{}/approve",
+    "method": "POST",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/change/{}/reject",
+    "method": "POST",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/change/{}/retry-effect",
+    "method": "POST",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/change/{}/submit",
+    "method": "POST",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/change/{}/urge",
+    "method": "POST",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/change/{}/withdraw",
+    "method": "POST",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/notify/outbox/page",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/notify/outbox/{}/resend",
+    "method": "POST",
+    "status": 200,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/notify/page",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/notify/template",
+    "method": "PUT",
+    "status": 200,
+    "allow": "PUT,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/notify/template/list",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/notify/template/preview",
+    "method": "POST",
+    "status": 200,
+    "allow": "GET,HEAD,POST,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/notify/template/vars",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/notify/template/{}",
+    "method": "GET",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  },
+  {
+    "path": "/workflow/notify/unread-count",
+    "method": "GET",
+    "status": 200,
+    "allow": "GET,HEAD,OPTIONS",
+    "ok": true
+  },
+  {
+    "path": "/workflow/notify/{}/read",
+    "method": "POST",
+    "status": 400,
+    "allow": "",
+    "ok": false
+  }
+]

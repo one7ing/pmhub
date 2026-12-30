@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.project.mapper.ProjectMapper">
+    <select id="queryMyProjectList" parameterType="java.lang.Long" resultType="com.laigeoffer.pmhub.project.domain.vo.project.ProjectVO">
+        select p.id as projectId, p.project_name, p.cover, p.status from pmhub_project p inner join pmhub_project_member pm on p.id = pm.pt_id
+        where p.deleted = 0 and pm.type = 'project' and pm.user_id = #{userId} order by p.project_process desc
+    </select>
+    <select id="selectByIdForUpdate" resultType="com.laigeoffer.pmhub.project.domain.Project">
+        select * from pmhub_project where id = #{id} for update
+    </select>
+    <select id="recycleProjectList" resultType="com.laigeoffer.pmhub.project.domain.vo.project.ProjectResVO">
+        select p.close_begin_time,p.close_end_time,p.id as projectId, p.project_code, p.project_name, p.user_id, ps.stage_code,ps.stage_name, p.status, p.published, p.project_process, p.created_time, p.updated_time,p.description,p.cover,p.auto_update_process,p.open_prefix,p.prefix,p.open_task_private,p.msg_notify,p.notify_day
+        from pmhub_project p left join pmhub_project_stage ps on p.project_stage_id = ps.id
+        where p.deleted = 1 order by p.created_time desc
+    </select>
+    <select id="detail" resultType="com.laigeoffer.pmhub.project.domain.vo.project.ProjectResVO">
+        select p.close_begin_time,p.close_end_time,p.id as projectId, p.project_code, p.project_name, p.budget, p.user_id,  ps.stage_code,ps.stage_name, p.status, p.published, p.project_process, p.created_time, p.updated_time,p.description,p.cover,p.auto_update_process,p.open_prefix,p.prefix,p.open_task_private,p.msg_notify,p.notify_day, p.apply_no, p.college_name, p.leader_name, p.run_stage
+        from pmhub_project p left join pmhub_project_stage ps on p.project_stage_id = ps.id
+        where p.id = #{projectId}
+          and p.deleted = 0
+    </select>
+    <!--
+        我的项目：数据范围由 scopeType 决定，和台账共用一套口径。
+        原来是 left join 成员表 + where pm.user_id = 当前用户，等于只认"我是成员"，
+        申报立项出来的项目如果没补成员记录，管理员进去也是 0 条。
+        改成 exists 子查询：好处是一人一项目不会因为成员多行而重复，也不用 distinct。
+    -->
+    <!-- 我的项目公共条件（不含 runStage，计数时各视图共用） -->
+    <sql id="myProjectWhere">
+        where p.deleted = 0
+        <if test='scopeType == "SELF"'>
+            and (p.user_id = #{userId}
+            or exists(select 1 from pmhub_project_member pm where pm.pt_id = p.id and pm.user_id = #{userId}))
+        </if>
+        <if test="data.keyword != null and data.keyword != ''">
+            and (p.project_code like CONCAT("%", #{data.keyword},"%") or p.project_name like CONCAT("%", #{data.keyword},"%"))
+        </if>
+        <if test="data.leaderName != null and data.leaderName != ''">
+            and p.leader_name like CONCAT("%", #{data.leaderName}, "%")
+        </if>
+        <if test="data.collegeId != null">
+            and p.college_id = #{data.collegeId}
+        </if>
+        <if test="data.stageCode != null ">
+            and ps.stage_code = #{data.stageCode}
+        </if>
+        <if test="data.status != null ">
+            and p.status = #{data.status}
+        </if>
+        <if test="data.published != null ">
+            and p.published = #{data.published}
+        </if>
+                <if test="data.closeBeginTime != null and data.closeBeginTime != ''">
+            and p.close_end_time between #{data.closeBeginTime} and #{data.closeEndTime}
+        </if>
+        <!-- 到期状态筛选：仅未结项、未终止且结束时间不为空的项目参与逾期/临期判断 -->
+        <if test="data.deadlineStatus != null and data.deadlineStatus != ''">
+            and (p.run_stage is null or p.run_stage not in (3, 9))
+            and p.close_end_time is not null
+            <choose>
+                <when test="data.deadlineStatus == 'overdue'">
+                    and p.close_end_time &lt; now()
+                </when>
+                <when test="data.deadlineStatus == 'dueSoon'">
+                    and p.close_end_time &gt;= now()
+                    and p.close_end_time &lt;= date_add(now(), interval 3 day)
+                </when>
+                <otherwise>
+                    and 1 = 0
+                </otherwise>
+            </choose>
+        </if>
+    </sql>
+
+    <select id="selectMyProjectList" resultType="com.laigeoffer.pmhub.project.domain.vo.project.ProjectResVO">
+        select p.close_begin_time,p.close_end_time,p.id as projectId, p.project_code, p.project_name, p.budget, p.user_id, ps.stage_code,ps.stage_name, p.status, p.published, p.project_process, p.created_time, p.updated_time,p.description,p.cover,p.auto_update_process,p.open_prefix,p.prefix,p.open_task_private,p.msg_notify,p.notify_day,
+               p.apply_no, p.college_id, p.college_name, p.leader_name, p.run_stage, p.plan_mid_time, p.plan_finish_time, p.finish_time
+        from pmhub_project p
+        left join pmhub_project_stage ps on p.project_stage_id = ps.id
+        <include refid="myProjectWhere"/>
+        <if test="data.runStage != null">
+            <choose>
+                <when test="data.runStage == 3">and p.run_stage = 3</when>
+                <when test="data.runStage == 9">and p.run_stage = 9</when>
+                <when test="data.runStage == 1">and (p.run_stage is null or p.run_stage in (1, 2))</when>
+                <otherwise>and p.run_stage = #{data.runStage}</otherwise>
+            </choose>
+        </if>
+        <choose>
+            <when test="data.sortField == 'closeEndTime'">
+                order by p.close_end_time ${data.sortOrder == 'asc' ? 'asc' : 'desc'}, p.created_time desc
+            </when>
+            <when test="data.sortField == 'runStage'">
+                order by p.run_stage ${data.sortOrder == 'asc' ? 'asc' : 'desc'}, p.created_time desc
+            </when>
+            <when test="data.sortField == 'projectName'">
+                order by p.project_name ${data.sortOrder == 'desc' ? 'desc' : 'asc'}, p.created_time desc
+            </when>
+            <otherwise>
+                order by p.created_time ${data.sortOrder == 'asc' ? 'asc' : 'desc'}
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 项目级到期统计：与 myProjectWhere 共用数据范围，只统计未结项、未终止且有空结束时间的项目 -->
+    <select id="countProjectDeadlineStats" resultType="java.util.HashMap">
+        select
+            coalesce(sum(case when p.close_end_time &lt; now() then 1 else 0 end), 0) as overdueProjectNum,
+            coalesce(sum(case when p.close_end_time &gt;= now()
+                               and p.close_end_time &lt;= date_add(now(), interval 3 day) then 1 else 0 end), 0) as dueSoonProjectNum
+        from pmhub_project p
+        left join pmhub_project_stage ps on p.project_stage_id = ps.id
+        <include refid="myProjectWhere"/>
+        and (p.run_stage is null or p.run_stage not in (3, 9))
+        and p.close_end_time is not null
+    </select>
+
+    <!-- 项目视图计数：全部 / 进行中(run_stage 为空或 1、2) / 已结项(3) / 已终止(9)，忽略请求里的 runStage -->
+    <select id="countStageCounts" resultType="java.util.HashMap">
+        select case when p.run_stage = 3 then 'finished' when p.run_stage = 9 then 'terminated' else 'doing' end as stage,
+               count(1) as cnt
+        from pmhub_project p
+        left join pmhub_project_stage ps on p.project_stage_id = ps.id
+        <include refid="myProjectWhere"/>
+        group by case when p.run_stage = 3 then 'finished' when p.run_stage = 9 then 'terminated' else 'doing' end
+    </select>
+
+    <select id="selectMyCollectProjectList" resultType="com.laigeoffer.pmhub.project.domain.vo.project.ProjectResVO">
+        select p.close_begin_time,p.close_end_time,p.id as projectId, p.project_code, p.project_name, p.user_id, ps.stage_name, p.status, p.published, p.project_process,p.created_time, p.updated_time,p.description,p.cover,p.auto_update_process,p.open_prefix,p.prefix,p.open_task_private,p.msg_notify,p.notify_day
+        from pmhub_project p
+        left join pmhub_project_stage ps on p.project_stage_id = ps.id
+        left join pmhub_project_collection pc on p.id = pc.project_id
+        where pc.user_id = #{userId} and p.deleted = 0
+        <if test="data.keyword != null and data.keyword != ''">
+            and (p.project_code like CONCAT("%", #{data.keyword},"%") or p.project_name like CONCAT("%", #{data.keyword},"%"))
+        </if>
+        <if test="data.stageCode != null ">
+            and ps.stage_code = #{data.stageCode}
+        </if>
+        <if test="data.status != null ">
+            and p.status = #{data.status}
+        </if>
+        <if test="data.published != null ">
+            and p.published = #{data.published}
+        </if>
+                <if test="data.closeBeginTime != null and data.closeBeginTime != ''">
+            and p.close_end_time between #{data.closeBeginTime} and #{data.closeEndTime}
+        </if>
+        order by p.created_time desc
+    </select>
+
+    <!--
+        台账的数据范围条件，列表和统计两处复用，避免口径不一致。
+        三种范围和申报侧（workflow 的 ApplyScope）完全一样：
+          ALL     全校   —— 管理员、学校领导
+          COLLEGE 本院   —— 学院领导、辅导员
+          SELF    自己的 —— 学生及其他角色
+        otherwise 走最小权限：范围参数认不出来时宁可少看，不能漏出全校数据。
+    -->
+    <sql id="ledgerScope">
+        <choose>
+            <when test='scopeType == "ALL"'></when>
+            <when test='scopeType == "COLLEGE"'>
+                and (
+                <if test="scopeDeptIds != null and scopeDeptIds.size() > 0">
+                    p.college_id in
+                    <foreach collection="scopeDeptIds" item="deptId" open="(" separator="," close=")">#{deptId}</foreach>
+                    or
+                </if>
+                p.user_id = #{userId}
+                or exists(select 1 from pmhub_project_member pm where pm.pt_id = p.id and pm.user_id = #{userId}))
+            </when>
+            <otherwise>
+                and (p.user_id = #{userId}
+                or exists(select 1 from pmhub_project_member pm where pm.pt_id = p.id and pm.user_id = #{userId}))
+            </otherwise>
+        </choose>
+    </sql>
+
+    <select id="selectLedger" resultType="com.laigeoffer.pmhub.project.domain.vo.ledger.LedgerItemVO">
+        select p.id as projectId,
+               p.project_code as projectCode,
+               p.project_name as projectName,
+               p.leader_name as leaderName,
+               p.college_id as collegeId,
+               p.college_name as collegeName,
+               p.budget,
+               coalesce((select sum(e.amount)
+                         from pmhub_project_expense e
+                         where e.project_id = p.id and e.deleted = 0), 0) as spent,
+               p.run_stage as runStage,
+               p.project_process as progress,
+               p.close_begin_time as beginTime,
+               p.close_end_time as endTime,
+               p.plan_finish_time as planFinishTime,
+               p.finish_time as finishTime
+        from pmhub_project p
+        where p.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            and (p.project_name like CONCAT('%', #{keyword}, '%')
+            or p.project_code like CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="leaderName != null and leaderName != ''">
+            and p.leader_name like CONCAT('%', #{leaderName}, '%')
+        </if>
+        <if test="filterCollegeId != null">
+            and p.college_id = #{filterCollegeId}
+        </if>
+        <if test="runStage != null">
+            <choose>
+                <when test="runStage == 1">
+                    and p.run_stage in (1, 2)
+                </when>
+                <otherwise>
+                    and p.run_stage = #{runStage}
+                </otherwise>
+            </choose>
+        </if>
+        <include refid="ledgerScope"/>
+        order by p.created_time desc
+    </select>
+
+    <!-- 预算汇总：和台账同一套数据范围，支出用子查询一次带出，避免逐项目 SUM -->
+    <select id="selectBudgetSummary" resultType="com.laigeoffer.pmhub.project.domain.vo.budget.BudgetProjectVO">
+        select p.id as projectId,
+               p.project_code as projectCode,
+               p.project_name as projectName,
+               p.leader_name as leaderName,
+               p.college_id as collegeId,
+               p.college_name as collegeName,
+               p.budget,
+               coalesce((select sum(e.amount)
+                         from pmhub_project_expense e
+                         where e.project_id = p.id and e.deleted = 0), 0) as spent
+        from pmhub_project p
+        where p.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            and (p.project_name like CONCAT('%', #{keyword}, '%')
+            or p.project_code like CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="filterCollegeId != null">
+            and p.college_id = #{filterCollegeId}
+        </if>
+        <include refid="ledgerScope"/>
+        order by p.created_time desc
+    </select>
+</mapper>

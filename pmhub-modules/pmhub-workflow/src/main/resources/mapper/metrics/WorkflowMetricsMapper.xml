@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.workflow.mapper.WorkflowMetricsMapper">
+
+    <!-- 待办总数：只认 status = 0 的节点，就是真正压在人手上的事 -->
+    <select id="countPendingNodes" resultType="java.lang.Long">
+        select count(*)
+        from pmhub_approval_node
+        where status = 0
+    </select>
+
+    <!-- 最老待办的时间，用来算"这件事压了多少天" -->
+    <select id="minPendingNodeCreatedTime" resultType="java.util.Date">
+        select min(created_time)
+        from pmhub_approval_node
+        where status = 0
+    </select>
+
+    <!-- 审批通过后待投递到项目服务的落地任务数（自动重试中） -->
+    <select id="countLandingDispatchPending" resultType="java.lang.Long">
+        select count(*)
+        from pmhub_apply_landing_dispatch
+        where status = 0
+    </select>
+
+    <!-- 投递失败、已转人工处理的落地任务数 -->
+    <select id="countLandingDispatchFailed" resultType="java.lang.Long">
+        select count(*)
+        from pmhub_apply_landing_dispatch
+        where status = 2
+    </select>
+
+    <!-- 申报单总量：来源于本服务的库，跨服务直接读别人的表会把服务边界糊掉 -->
+    <select id="countApplies" resultType="java.lang.Long">
+        select count(*)
+        from pmhub_apply
+        where deleted = 0
+    </select>
+
+    <!-- 今日新增申报，按服务器本地时间取当天零点，和列表页口径一致 -->
+    <select id="countAppliesCreatedToday" resultType="java.lang.Long">
+        select count(*)
+        from pmhub_apply
+        where deleted = 0
+          and created_time &gt;= curdate()
+    </select>
+
+    <!--
+      通知侧的"补偿缺口"：按渠道和状态分组。
+      status: 0=待发送（自动重试中） 2=发送失败待处理（转人工）
+      已发送(1)和已跳过(3)不算缺口 —— 前者是历史，后者是业务上本来就不用发。
+    -->
+    <select id="countOutboxByChannelAndStatus" resultType="java.util.Map">
+        select channel, status, count(*) as cnt
+        from pmhub_notify_outbox
+        where status in (0, 2)
+        group by channel, status
+    </select>
+
+    <!-- 最老一条待发通知等了多久：和"最老待办"同理，只有 1 条但卡了 3 天才是真问题 -->
+    <select id="minOutboxPendingCreatedTime" resultType="java.util.Date">
+        select min(created_time)
+        from pmhub_notify_outbox
+        where status = 0
+    </select>
+
+    <!-- 最老一条待投递或投递失败的落地任务：取最早创建时间算卡住时长 -->
+    <select id="minLandingDispatchCreatedTime" resultType="java.util.Date">
+        select min(created_time)
+        from pmhub_apply_landing_dispatch
+        where status in (0, 2)
+    </select>
+
+</mapper>

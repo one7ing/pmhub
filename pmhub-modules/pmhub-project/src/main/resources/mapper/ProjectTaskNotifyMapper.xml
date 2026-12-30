@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.project.mapper.ProjectTaskNotifyMapper">
+
+    <!--
+      数据范围。放在 SQL 里而不是查完再过滤，是因为分页要按过滤后的结果算总数，
+      先查全量再筛会让"共 N 条"和翻页都对不上。
+    -->
+    <sql id="scopeWhere">
+        <if test="scopeType != null and scopeType == 'SELF'">
+            and n.user_id = #{scopeUserId}
+        </if>
+        <if test="scopeType != null and scopeType == 'COLLEGE'">
+            <choose>
+                <when test="scopeDeptIds != null and scopeDeptIds.size() > 0">
+                    and p.college_id in
+                    <foreach collection="scopeDeptIds" item="deptId" open="(" separator="," close=")">#{deptId}</foreach>
+                </when>
+                <otherwise>
+                    and 1 = 0
+                </otherwise>
+            </choose>
+        </if>
+    </sql>
+
+    <sql id="filterWhere">
+        <!-- 关联项目已删除或不存在时，历史提醒不再展示，避免从提醒中心进入已删除项目 -->
+        and (n.project_id is null or n.project_id = '' or (p.id is not null and p.deleted = 0))
+        <if test="q.projectId != null and q.projectId != ''">
+            and n.project_id = #{q.projectId}
+        </if>
+        <if test="q.notifyType != null and q.notifyType != ''">
+            and n.notify_type = #{q.notifyType}
+        </if>
+        <if test="q.notifyLevel != null">
+            and n.notify_level = #{q.notifyLevel}
+        </if>
+        <if test="q.readStatus != null">
+            and n.read_status = #{q.readStatus}
+        </if>
+        <if test="q.handleStatus != null">
+            and n.handle_status = #{q.handleStatus}
+        </if>
+        <if test="q.beginTime != null and q.beginTime != ''">
+            and n.created_time &gt;= CONCAT(#{q.beginTime}, ' 00:00:00')
+        </if>
+        <if test="q.endTime != null and q.endTime != ''">
+            and n.created_time &lt;= CONCAT(#{q.endTime}, ' 23:59:59')
+        </if>
+        <if test="q.keyword != null and q.keyword != ''">
+            and (n.task_name like CONCAT('%', #{q.keyword}, '%')
+                 or p.project_name like CONCAT('%', #{q.keyword}, '%')
+                 or n.title like CONCAT('%', #{q.keyword}, '%'))
+        </if>
+    </sql>
+
+    <select id="selectNotifyPage" resultType="com.laigeoffer.pmhub.project.domain.vo.project.notify.NotifyItemVO">
+        select n.id,
+               n.biz_type      as bizType,
+               n.notify_type   as notifyType,
+               n.notify_level  as notifyLevel,
+               n.title,
+               n.content,
+               n.project_id    as projectId,
+               p.project_name  as projectName,
+               p.college_id    as collegeId,
+               p.college_name  as collegeName,
+               n.task_id       as taskId,
+               n.task_name     as taskName,
+               n.user_id       as userId,
+               n.overdue,
+               n.close_time    as closeTime,
+               DATEDIFF(n.close_time, CURDATE()) as remainDays,
+               n.read_status   as readStatus,
+               n.handle_status as handleStatus,
+               n.handle_time   as handleTime,
+               n.created_time  as createdTime
+        from pmhub_project_task_notify n
+                 left join pmhub_project p on p.id = n.project_id
+        <where>
+            <include refid="scopeWhere"/>
+            <include refid="filterWhere"/>
+        </where>
+        <!-- 逾期的排最前面，其次未处理，最后按时间倒序：一屏之内先看到最该动的 -->
+        order by n.overdue desc, n.handle_status asc, n.created_time desc, n.id desc
+    </select>
+
+    <select id="selectNotifyStats" resultType="com.laigeoffer.pmhub.project.domain.vo.project.notify.NotifyStatsVO">
+        select sum(case when date(n.created_time) = curdate() then 1 else 0 end)                  as todayNew,
+               sum(case when n.overdue = 1 and n.handle_status = 0 then 1 else 0 end)             as overdueUnhandled,
+               sum(case when n.handle_status = 1
+                         and yearweek(n.handle_time, 1) = yearweek(curdate(), 1) then 1 else 0 end) as weekHandled
+        from pmhub_project_task_notify n
+                 left join pmhub_project p on p.id = n.project_id
+        <where>
+            <include refid="scopeWhere"/>
+            <include refid="filterWhere"/>
+        </where>
+    </select>
+
+    <!--
+      两个状态更新都带范围条件：范围外的人拿着 id 来调，只会更新 0 行，
+      不会报错也不会泄露"这条记录存在"。left join 是为了兼容项目已被删除的存量记录。
+    -->
+    <update id="updateRead">
+        update pmhub_project_task_notify n
+            left join pmhub_project p on p.id = n.project_id
+        set n.read_status = 1,
+            n.updated_time = now()
+        where n.read_status = 0
+          and n.id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        <include refid="scopeWhere"/>
+    </update>
+
+    <update id="updateHandled">
+        update pmhub_project_task_notify n
+            left join pmhub_project p on p.id = n.project_id
+        set n.handle_status = 1,
+            n.read_status = 1,
+            n.handle_time = now(),
+            n.handle_by = #{handleBy},
+            n.updated_time = now()
+        where n.handle_status = 0
+          and n.id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        <include refid="scopeWhere"/>
+    </update>
+
+</mapper>

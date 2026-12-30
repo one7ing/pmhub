@@ -1,0 +1,11 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+
+pmhub:
+  file:
+    # 未单独配置文件根目录时复用 pmhub.profile（Windows 开发环境为 C:/data/uploadPath）
+    root: ${pmhub.profile:/data/uploadPath}
+    temp-expire-hours: 24

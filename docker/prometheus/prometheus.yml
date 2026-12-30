@@ -1,0 +1,47 @@
+# Prometheus 采集配置
+# 各服务通过 micrometer-registry-prometheus 在 /actuator/prometheus 暴露指标
+# 这里从宿主机侧抓取（服务端口已在 docker-compose.yml 中映射到宿主机）
+
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: pmhub-dev
+
+scrape_configs:
+
+  # Prometheus 自身
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # ---------------- 接入层 ----------------
+  - job_name: 'pmhub-gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:6880']
+
+  # ---------------- 认证 ----------------
+  - job_name: 'pmhub-auth'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:6800']
+
+  # ---------------- 基础平台 ----------------
+  - job_name: 'pmhub-system'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:6801']
+
+  # ---------------- 项目申报（核心业务） ----------------
+  - job_name: 'pmhub-project'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:6806']
+
+  # ---------------- 审批流程（核心业务） ----------------
+  - job_name: 'pmhub-workflow'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:6808']

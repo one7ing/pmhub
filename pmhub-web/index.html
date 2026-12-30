@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#409eff" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>PmHub · 智能项目管理平台</title>
+    <link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap"
+    />
+    <script>
+      // 首屏先读取本地主题，避免刷新时浅色闪烁
+      try {
+        var saved = JSON.parse(localStorage.getItem('pmhub_ui') || '{}').state || {}
+        document.documentElement.dataset.theme = saved.theme === 'dark' ? 'dark' : 'light'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

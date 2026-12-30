@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文件管理中心 · 原型复刻</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap">
+<style>
+  :root{
+    --blue:#1f6fff;
+    --blue-deep:#155ee8;
+    --blue-soft:#eaf3ff;
+    --bg:#f4f7fc;
+    --card:#ffffff;
+    --line:#e9eef7;
+    --line-soft:#eff3f9;
+    --text:#0f172a;
+    --text-2:#334155;
+    --muted:#6b778c;
+    --light:#94a3b8;
+    --green:#16a75a;
+    --green-soft:#e7f8ef;
+    --orange:#ff7a1a;
+    --orange-soft:#fff1e4;
+    --purple:#8b5cf6;
+    --purple-soft:#f0eaff;
+    --red:#ef4438;
+    --shadow:0 4px 14px rgba(35, 78, 145, .06);
+    --shadow-lg:0 12px 36px rgba(24, 52, 100, .10);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#e9eef6;}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;}
+  .icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  .icon-sm{width:15px;height:15px;}
+  .icon-xs{width:12px;height:12px;}
+
+  /* 固定比例舞台：1440 × 810，按窗口等比缩放，保证版式不变形 */
+  #viewport{position:fixed;inset:0;background:#e8edf5;overflow:hidden;}
+  #stage{
+    position:absolute;left:50%;top:50%;
+    width:1440px;height:810px;
+    transform-origin:center center;
+    background:var(--bg);
+    box-shadow:0 20px 70px rgba(25,45,80,.16);
+    overflow:hidden;
+  }
+  .view{position:absolute;inset:0;display:none;background:var(--bg);}
+  .view.active{display:flex;}
+
+  /* ============ 通用侧边栏（图1 / 图2） ============ */
+  .sidebar{
+    width:236px;flex:none;background:#fff;
+    border-right:1px solid #edf1f7;
+    display:flex;flex-direction:column;
+    position:relative;z-index:2;
+  }
+  .brand{
+    height:68px;padding:0 24px;display:flex;align-items:center;gap:10px;
+    border-bottom:1px solid #edf1f7;
+  }
+  .brand-title{font-size:22px;font-weight:700;letter-spacing:.5px;color:#0b162b;white-space:nowrap;}
+  .brand svg{width:40px;height:31px;flex:none;}
+  .nav{padding:16px 14px 12px;display:flex;flex-direction:column;gap:3px;}
+  .nav-item{
+    height:48px;border-radius:9px;display:flex;align-items:center;gap:12px;
+    padding:0 12px;font-size:15px;font-weight:500;color:#1f2a3d;
+    border:none;background:transparent;width:100%;text-align:left;
+  }
+  .nav-item .chev{margin-left:auto;color:#64748b;width:13px;height:13px;}
+  .nav-item .bell-wrap{position:relative;display:flex;align-items:center;}
+  .nav-item .red-dot{
+    position:absolute;width:6px;height:6px;border-radius:50%;background:#f43f3a;
+    right:-2px;top:-3px;border:1.5px solid #fff;
+  }
+  .subnav{padding:2px 0 0 26px;display:flex;flex-direction:column;gap:1px;}
+  .sub-item{
+    height:39px;border-radius:9px;display:flex;align-items:center;gap:10px;
+    padding:0 14px;font-size:14.5px;color:#5b6a80;background:transparent;border:none;
+    width:100%;text-align:left;
+  }
+  .sub-item.active{
+    background:linear-gradient(135deg,#2070ff,#1765f6);color:#fff;font-weight:600;
+    box-shadow:0 8px 18px rgba(31,111,255,.25);
+  }
+  .sub-item .icon{width:16px;height:16px;}
+
+  /* ============ 图1：文件管理中心 ============ */
+  #view-admin .main{
+    flex:1;min-width:0;padding:24px 32px 20px;
+    background:linear-gradient(180deg,#f6f9fe 0%,#f4f7fc 100%);
+    display:flex;flex-direction:column;
+  }
+  .page-head{display:flex;align-items:flex-start;justify-content:space-between;height:66px;flex:none;}
+  .page-title{margin:0;font-size:30px;line-height:38px;font-weight:700;letter-spacing:.2px;color:#0d1628;}
+  .page-sub{margin:5px 0 0;font-size:13.5px;line-height:19px;color:#7b879b;font-weight:400;}
+  .btn-refresh{
+    height:36px;padding:0 14px;border-radius:9px;border:1px solid #d7e3f3;
+    background:#fbfdff;color:var(--blue);font-size:13.5px;font-weight:500;
+    display:inline-flex;align-items:center;gap:7px;box-shadow:0 2px 6px rgba(31,111,255,.04);
+  }
+  .stats-row{display:grid;gap:14px;margin-top:16px;flex:none;}
+  #view-admin .stats-row{margin-top:36px;}
+  .stats-row.five{grid-template-columns:repeat(5,1fr);}
+  .stat-card{
+    height:98px;border-radius:13px;background:#fff;border:1px solid #e8eef7;
+    box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;padding:0 18px;
+  }
+  .stat-icon{
+    width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .stat-icon .icon{width:22px;height:22px;stroke-width:2;}
+  .stat-icon.blue{background:#e7f1ff;color:#2a78ff;}
+  .stat-icon.green{background:#e7f8ee;color:#24b364;}
+  .stat-icon.orange{background:#fff0e2;color:#ff8126;}
+  .stat-icon.gray{background:#eef1f6;color:#6a7890;}
+  .stat-meta{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .stat-label{font-size:12.5px;color:#7b879b;font-weight:400;white-space:nowrap;}
+  .stat-value{font-size:22px;line-height:28px;font-weight:700;color:#0e1728;letter-spacing:.2px;white-space:nowrap;}
+  .stat-value .unit{font-size:15px;font-weight:600;margin-left:3px;color:#182338;}
+
+  .filter-card{
+    height:58px;border-radius:13px;background:#fff;border:1px solid #e8eef7;
+    box-shadow:var(--shadow);margin-top:14px;padding:0 14px;
+    display:flex;align-items:center;gap:10px;flex:none;
+  }
+  #view-admin .filter-card{margin-top:28px;}
+  .search-box{
+    width:222px;height:38px;border:1px solid #dfe7f2;border-radius:8px;background:#fff;
+    display:flex;align-items:center;gap:8px;padding:0 11px;color:#909db0;
+  }
+  .search-box .icon{width:15px;height:15px;}
+  .search-box span{font-size:13px;color:#96a1b3;white-space:nowrap;}
+  .seg{
+    height:38px;border:1px solid #e1e8f2;border-radius:8px;background:#fff;
+    display:flex;align-items:center;padding:3px;gap:1px;flex:none;
+  }
+  .seg button{
+    height:30px;padding:0 14px;border:none;background:transparent;border-radius:6px;
+    font-size:13px;color:#253044;font-weight:500;white-space:nowrap;
+  }
+  .seg button.active{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 3px 8px rgba(31,111,255,.22);}
+  .select-box{
+    height:38px;min-width:118px;padding:0 11px;border:1px solid #dfe7f2;border-radius:8px;background:#fff;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#253044;white-space:nowrap;
+  }
+  .select-box .chev{width:12px;height:12px;color:#6b778c;}
+  .date-box{
+    height:38px;min-width:196px;padding:0 11px;border:1px solid #dfe7f2;border-radius:8px;background:#fff;
+    display:flex;align-items:center;gap:8px;font-size:12.5px;color:#96a1b3;white-space:nowrap;
+  }
+  .date-box .dash{color:#b7c1cf;margin:0 2px;}
+  .date-box .icon{width:14px;height:14px;color:#6b778c;}
+  .btn-reset{
+    height:38px;padding:0 13px;border:1px solid transparent;border-radius:8px;background:transparent;
+    color:var(--blue);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;margin-left:auto;
+  }
+
+  .table-card{
+    margin-top:14px;background:#fff;border:1px solid #e8eef7;border-radius:13px;
+    box-shadow:var(--shadow);overflow:hidden;flex:none;
+  }
+  #view-admin .table-card{margin-top:22px;}
+  table{width:100%;border-collapse:collapse;table-layout:fixed;}
+  thead th{
+    height:44px;background:#f7f9fc;color:#4b5a70;font-size:12.5px;font-weight:500;
+    text-align:left;padding:0 12px;border-bottom:1px solid #edf1f7;white-space:nowrap;
+  }
+  thead th:first-child,tbody td:first-child{padding-left:22px;}
+  thead th:last-child,tbody td:last-child{padding-right:20px;}
+  tbody tr{border-bottom:1px solid #f0f3f8;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody td{font-size:13px;color:#2c3a4f;padding:0 12px;white-space:nowrap;vertical-align:middle;}
+  #view-admin tbody td{height:63px;}
+  .file-cell{display:flex;align-items:center;gap:10px;min-width:0;}
+  .file-cell .fname{font-size:13.5px;color:#172236;font-weight:500;overflow:hidden;text-overflow:ellipsis;}
+  .file-icon{
+    width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+    flex:none;position:relative;box-shadow:0 2px 5px rgba(15,35,70,.12);overflow:hidden;
+  }
+  .file-icon::after{
+    content:"";position:absolute;right:0;top:0;width:8px;height:8px;background:rgba(255,255,255,.28);
+    clip-path:polygon(100% 0,100% 100%,0 0);
+  }
+  .file-icon svg{width:17px;height:17px;display:block;position:relative;z-index:1;}
+  .file-icon .letter{
+    color:#fff;font-weight:800;font-size:13px;line-height:1;position:relative;z-index:1;
+    font-family:Arial,Helvetica,sans-serif;letter-spacing:-.5px;
+  }
+  .fi-pdf{background:linear-gradient(150deg,#f65a4e,#e53a2f);}
+  .fi-word{background:linear-gradient(150deg,#3c8dff,#175fd8);}
+  .fi-excel{background:linear-gradient(150deg,#22b36f,#0e8c52);}
+  .fi-ppt{background:linear-gradient(150deg,#ff9543,#ee6418);}
+  .fi-img{background:linear-gradient(150deg,#4c9bff,#1b67e6);}
+  .tag{
+    display:inline-flex;align-items:center;justify-content:center;
+    height:22px;padding:0 10px;border-radius:5px;font-size:12px;font-weight:500;line-height:1;white-space:nowrap;
+  }
+  .tag.project{background:#e8f2ff;color:#2473f2;}
+  .tag.apply{background:#fff0e2;color:#f27a1d;}
+  .tag.system{background:#eef1f6;color:#5f6f86;}
+  .tag.ok{background:#e5f7ed;color:#19a457;height:21px;padding:0 9px;}
+  .ops{display:flex;align-items:center;gap:11px;}
+  .link-btn{
+    border:none;background:transparent;padding:0;color:var(--blue);font-size:12.5px;font-weight:500;white-space:nowrap;
+  }
+  .link-btn:hover{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px;}
+
+  /* 列宽微调 */
+  .col-name{width:19%;}
+  .col-type{width:10%;}
+  .col-biz{width:11%;}
+  .col-ver{width:8%;}
+  .col-user{width:9%;}
+  .col-time{width:15%;}
+  .col-size{width:9%;}
+  .col-status{width:8%;}
+  .col-ops{width:18%;}
+  #view-admin .col-name{width:21%;}
+  #view-admin .col-type{width:11%;}
+  #view-admin .col-biz{width:10%;}
+  #view-admin .col-ver{width:7%;}
+  #view-admin .col-user{width:8%;}
+  #view-admin .col-time{width:14%;}
+  #view-admin .col-size{width:8%;}
+  #view-admin .col-status{width:7%;}
+  #view-admin .col-ops{width:17%;}
+
+  .table-footer{
+    height:52px;border-top:1px solid #eef2f8;background:#fcfdfe;
+    display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 20px;
+    font-size:12.5px;color:#4d5b70;
+  }
+  #view-admin thead th{height:46px;}
+  #view-admin .table-footer{height:68px;}
+  .page-btn{
+    min-width:28px;height:28px;padding:0 7px;border:1px solid transparent;border-radius:6px;
+    background:transparent;color:#4d5b70;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;
+  }
+  .page-btn.active{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 3px 8px rgba(31,111,255,.22);}
+  .page-btn.bordered{border-color:#e1e8f2;background:#fff;color:#5b6a80;}
+  .page-btn.bordered.disabled{color:#aeb8c6;background:#fafbfd;}
+  .page-size{
+    height:30px;padding:0 10px;border:1px solid #dfe7f2;border-radius:7px;background:#fff;
+    display:inline-flex;align-items:center;gap:8px;color:#3e4d63;font-size:12.5px;
+  }
+  .pager{display:flex;align-items:center;gap:5px;}
+
+  /* ============ 图3：我的文件 ============ */
+  #view-my{flex-direction:column;background:var(--bg);}
+  .my-topbar{
+    height:62px;flex:none;background:#fff;border-bottom:1px solid #edf1f7;
+    display:flex;align-items:center;justify-content:space-between;padding:0 30px;
+  }
+  .my-brand{display:flex;align-items:center;gap:10px;}
+  .my-brand .logo-cloud{width:36px;height:28px;}
+  .my-brand .brand-title{font-size:20px;}
+  .my-top-right{display:flex;align-items:center;gap:22px;}
+  .top-bell{position:relative;color:#1f2a3d;display:flex;align-items:center;}
+  .top-bell .icon{width:19px;height:19px;}
+  .top-bell .red-dot{position:absolute;right:-1px;top:-2px;width:6px;height:6px;border-radius:50%;background:#f43f3a;border:1.5px solid #fff;}
+  .top-user{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#1e2a3d;font-weight:500;}
+  .avatar{
+    width:28px;height:28px;border-radius:50%;background:#2b7cff;display:flex;align-items:center;justify-content:center;
+    color:#fff;overflow:hidden;flex:none;
+  }
+  .avatar svg{width:22px;height:22px;fill:#fff;}
+  .my-body{flex:1;display:flex;min-height:0;}
+  .my-left{
+    width:236px;flex:none;background:#fff;border-right:1px solid #edf1f7;padding:16px 16px 22px;
+  }
+  .profile-card{
+    height:72px;border:1px solid #e8eef7;border-radius:11px;background:#fff;
+    box-shadow:0 4px 14px rgba(35,78,145,.06);display:flex;align-items:center;gap:12px;padding:0 14px;
+  }
+  .profile-card .avatar{width:40px;height:40px;background:linear-gradient(145deg,#4393ff,#1e6fff);}
+  .profile-card .avatar svg{width:30px;height:30px;}
+  .profile-name{font-size:15px;font-weight:700;color:#111c2f;line-height:20px;}
+  .profile-role{font-size:11.5px;color:#8e9bae;margin-top:2px;}
+  .my-menu{padding-top:18px;}
+  .my-menu-title{
+    display:flex;align-items:center;gap:8px;color:var(--blue);font-size:12.5px;font-weight:500;
+    padding:0 6px 10px;border-bottom:1px solid #edf1f7;margin:0 2px 8px;
+  }
+  .my-menu-title .icon{width:15px;height:15px;}
+  .my-menu-item{
+    height:40px;width:100%;border:none;background:transparent;border-radius:9px;
+    display:flex;align-items:center;gap:11px;padding:0 12px;color:#27364d;font-size:13.5px;font-weight:400;
+    text-align:left;margin-bottom:2px;
+  }
+  .my-menu-item .icon{width:17px;height:17px;color:#334155;}
+  .my-menu-item.active{background:#eaf3ff;color:var(--blue);font-weight:600;}
+  .my-menu-item.active .icon{color:var(--blue);}
+  .my-main{flex:1;min-width:0;padding:20px 32px 20px 26px;display:flex;flex-direction:column;background:var(--bg);}
+  #view-my .stats-row{grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px;}
+  #view-my .stat-card{height:88px;padding:0 18px;gap:15px;}
+  #view-my .stat-icon{width:46px;height:46px;}
+  .stat-value-row{display:flex;align-items:center;gap:6px;}
+  .info-ic{width:14px;height:14px;color:#98a5b8;display:inline-flex;}
+  #view-my .filter-card{margin-top:14px;height:56px;}
+  #view-my .search-box{width:232px;}
+  #view-my .date-box{min-width:218px;justify-content:space-between;}
+  #view-my .btn-reset{border-color:#dfe7f2;background:#fff;color:#435166;margin-left:0;padding:0 16px;}
+  #view-my .table-card{margin-top:12px;flex:1;display:flex;flex-direction:column;}
+  #view-my table{flex:1;}
+  #view-my tbody td{height:39.5px;font-size:12.5px;}
+  #view-my tbody td .file-cell .fname{font-size:12.8px;}
+  #view-my .file-icon{width:23px;height:23px;border-radius:5px;}
+  #view-my .file-icon svg{width:15px;height:15px;}
+  #view-my .file-icon .letter{font-size:12px;}
+  /* 我的文件列宽 */
+  #view-my .col-name{width:18%;}
+  #view-my .col-type{width:9%;}
+  #view-my .col-biz{width:13%;}
+  #view-my .col-ver{width:7%;}
+  #view-my .col-user{width:8%;}
+  #view-my .col-time{width:13%;}
+  #view-my .col-size{width:7%;}
+  #view-my .col-status{width:7%;}
+  #view-my .col-ops{width:18%;}
+  #view-my .table-footer{
+    height:44px;justify-content:space-between;padding:0 18px;background:#fff;border-top:1px solid #eef2f8;
+  }
+  #view-my .pager{gap:4px;}
+  #view-my .page-btn{border-color:transparent;background:transparent;color:#4d5b70;min-width:25px;height:25px;font-size:12px;}
+  #view-my .page-btn.active{background:var(--blue);color:#fff;}
+  #view-my .page-btn.arrow{border:1px solid #e1e8f2;background:#fff;min-width:26px;height:26px;border-radius:6px;}
+  #view-my .page-btn.arrow.disabled{color:#c0c9d6;}
+  #view-my .page-size{height:26px;font-size:12px;padding:0 8px;border-color:#e5ebf3;}
+  .jump-page{display:flex;align-items:center;gap:6px;color:#4d5b70;font-size:12px;white-space:nowrap;}
+  .jump-page input{
+    width:28px;height:25px;border:1px solid #dfe7f2;border-radius:5px;text-align:center;
+    font-size:12px;color:#1e2a3d;outline:none;background:#fff;font-family:inherit;
+  }
+
+  /* ============ 图2：文件详情（独立视觉） ============ */
+  #view-detail{background:#f7f8fc;}
+  .d-app{width:100%;height:100%;display:flex;position:relative;overflow:hidden;background:#f6f8fc;}
+  .d-sidebar{
+    width:204px;flex:none;background:#fff;border-right:1px solid #eef1f7;
+    display:flex;flex-direction:column;padding:0 0 18px;z-index:1;
+  }
+  .d-logo{height:54px;display:flex;align-items:center;gap:9px;padding:0 18px;}
+  .d-logo-mark{
+    width:25px;height:25px;border-radius:8px;position:relative;flex:none;
+    background:linear-gradient(135deg,#2f7cff 0%,#7d5cff 100%);
+    transform:rotate(0deg);box-shadow:0 4px 9px rgba(79,92,255,.25);overflow:hidden;
+  }
+  .d-logo-mark::before,.d-logo-mark::after{content:"";position:absolute;border-radius:4px;background:#fff;opacity:.94;}
+  .d-logo-mark::before{width:10px;height:10px;left:4px;top:4px;transform:rotate(45deg);}
+  .d-logo-mark::after{width:7px;height:7px;right:4px;bottom:4px;transform:rotate(45deg);opacity:.8;}
+  .d-logo-text{font-size:15px;font-weight:700;color:#1a2233;white-space:nowrap;}
+  .d-nav{padding:10px 12px 0;display:flex;flex-direction:column;gap:4px;}
+  .d-nav-item{
+    height:42px;border:none;background:transparent;border-radius:7px;display:flex;align-items:center;gap:11px;
+    padding:0 13px;font-size:13px;color:#303b50;font-weight:500;text-align:left;position:relative;
+  }
+  .d-nav-item .icon{width:16px;height:16px;color:#64748b;}
+  .d-nav-item.active{background:#eef5ff;color:var(--blue);font-weight:600;}
+  .d-nav-item.active .icon{color:var(--blue);}
+  .d-nav-item.active::before{content:"";position:absolute;left:-12px;top:9px;width:3px;height:24px;border-radius:0 3px 3px 0;background:var(--blue);}
+  .d-side-art{
+    margin-top:auto;padding:0 14px;
+  }
+  .d-art-card{
+    height:126px;border-radius:12px;overflow:hidden;position:relative;
+    background:linear-gradient(180deg,#eef7ff 0%,#dceeff 52%,#e9f7f2 100%);
+    border:1px solid #e3eefb;
+  }
+  .d-art-card svg{position:absolute;inset:0;width:100%;height:100%;}
+  .d-art-text{padding:10px 4px 0;font-size:11.5px;line-height:18px;color:#9aa8bb;}
+  .d-art-text b{display:block;font-size:12px;color:#7f8fa6;font-weight:500;}
+
+  .d-right{flex:1;min-width:0;position:relative;}
+  .d-topbar{
+    height:54px;background:#fff;border-bottom:1px solid #eef1f7;display:flex;align-items:center;
+    padding:0 20px;gap:12px;position:relative;z-index:1;
+  }
+  .d-menu-ic{color:#4a5568;display:flex;}
+  .d-crumb{display:flex;align-items:center;gap:9px;font-size:12px;color:#7c8799;white-space:nowrap;}
+  .d-crumb .sep{color:#b3bdcc;}
+  .d-crumb .current{color:#263247;font-weight:500;}
+  .d-top-search{
+    margin-left:auto;margin-right:480px;width:236px;height:34px;border-radius:8px;background:#f4f6fa;border:1px solid #eef1f6;
+    display:flex;align-items:center;gap:7px;padding:0 11px;color:#909bad;font-size:12px;white-space:nowrap;
+  }
+  .d-top-search .icon{width:14px;height:14px;}
+  .d-top-bell{position:relative;display:flex;color:#455166;margin-left:4px;}
+  .d-top-bell .red-dot{position:absolute;right:-1px;top:-2px;width:5px;height:5px;background:#f43f3a;border-radius:50%;border:1.2px solid #fff;}
+  .d-top-user{display:flex;align-items:center;gap:6px;font-size:12px;color:#303b50;white-space:nowrap;}
+  .d-top-avatar{width:25px;height:25px;border-radius:50%;background:#dfe4ec;display:flex;align-items:center;justify-content:center;color:#7c8799;}
+  .d-top-avatar .icon{width:15px;height:15px;}
+
+  /* 背景页内容（被遮罩变暗） */
+  .d-content{padding:20px 24px;position:relative;}
+  .d-page-title{margin:0;font-size:22px;line-height:28px;font-weight:700;color:#101827;}
+  .d-page-sub{margin:5px 0 0;font-size:11.5px;color:#8591a4;}
+  .d-actions{display:flex;align-items:center;gap:8px;margin-top:14px;}
+  .d-btn-primary{
+    height:32px;padding:0 12px;border-radius:7px;border:none;background:var(--blue);color:#fff;font-size:12px;
+    display:inline-flex;align-items:center;gap:5px;box-shadow:0 4px 10px rgba(31,111,255,.22);
+  }
+  .d-btn-ghost{
+    height:32px;padding:0 11px;border-radius:7px;border:1px solid #e2e8f1;background:#fff;color:#3d4a5f;font-size:12px;
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .d-btn-ghost.right{margin-left:auto;}
+  .d-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;}
+  .d-stat{
+    height:74px;border-radius:9px;background:#fff;border:1px solid #e9eef6;padding:12px 12px;
+    display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(30,60,110,.04);
+  }
+  .d-stat-ic{width:34px;height:34px;border-radius:8px;background:#eef5ff;display:flex;align-items:center;justify-content:center;color:#2f7cff;flex:none;}
+  .d-stat-ic.green{background:#eaf9ef;color:#23a55d;}
+  .d-stat-ic.blue{background:#eaf3ff;color:#2f7cff;}
+  .d-stat-ic.red{background:#ffeceb;color:#f05a4e;}
+  .d-stat-label{font-size:11px;color:#7b879b;}
+  .d-stat-num{font-size:17px;font-weight:700;line-height:21px;color:#0f1b30;margin-top:1px;}
+  .d-stat-delta{font-size:10px;color:#9aa6b8;margin-top:1px;}
+  .d-stat-delta b{color:#20a65c;font-weight:500;margin-left:4px;}
+  .d-stat-delta b.down{color:#ef5b4f;}
+  .d-table-card{
+    margin-top:12px;background:#fff;border:1px solid #e9eef6;border-radius:10px;overflow:hidden;
+    box-shadow:0 3px 12px rgba(30,60,110,.04);
+  }
+  .d-table-card table{width:100%;border-collapse:collapse;table-layout:fixed;}
+  .d-table-card thead th{
+    height:36px;background:#fafbfe;border-bottom:1px solid #eff2f7;color:#6e7b8e;font-size:10.5px;font-weight:500;
+    text-align:left;padding:0 8px;white-space:nowrap;
+  }
+  .d-table-card tbody td{
+    height:37px;border-bottom:1px solid #f2f5f9;padding:0 8px;font-size:11px;color:#2d3a4f;white-space:nowrap;
+    vertical-align:middle;
+  }
+  .d-table-card tbody tr:last-child td{border-bottom:none;}
+  .d-check{width:11px;height:11px;border:1px solid #cfd8e5;border-radius:2px;display:inline-block;vertical-align:middle;}
+  .d-file{display:flex;align-items:center;gap:7px;}
+  .d-file .file-icon{width:20px;height:20px;border-radius:4px;box-shadow:none;}
+  .d-file .file-icon svg{width:13px;height:13px;}
+  .d-file .file-icon .letter{font-size:10.5px;}
+  .d-pill{height:18px;padding:0 7px;border-radius:4px;background:#e8f7ee;color:#1aa357;font-size:10px;display:inline-flex;align-items:center;}
+  .d-more{display:flex;align-items:center;justify-content:center;color:#8995a8;letter-spacing:1px;font-size:14px;line-height:1;}
+  .d-table-foot{
+    height:36px;border-top:1px solid #eff2f7;background:#fcfdff;display:flex;align-items:center;justify-content:space-between;
+    padding:0 12px;font-size:10.5px;color:#7b879b;
+  }
+  .d-pager{display:flex;align-items:center;gap:3px;}
+  .d-pager span{min-width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;}
+  .d-pager span.cur{background:#e9eef8;color:#1f6fff;font-weight:600;}
+  .d-pager .size{margin-left:6px;border:1px solid #e2e8f1;border-radius:4px;background:#fff;padding:0 6px;height:20px;gap:5px;color:#506078;}
+
+  /* 遮罩 + 抽屉 */
+  .d-mask{position:absolute;inset:0;background:rgba(19,29,48,.30);z-index:5;}
+  .d-drawer{
+    position:absolute;top:0;right:0;bottom:0;width:480px;background:#fff;z-index:10;
+    border-radius:16px 0 0 16px;box-shadow:-14px 0 40px rgba(15,30,60,.16);
+    display:flex;flex-direction:column;
+  }
+  .d-drawer-head{
+    height:66px;flex:none;display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;border-bottom:1px solid #eff2f7;
+  }
+  .d-drawer-title{font-size:19px;font-weight:700;color:#0f172a;letter-spacing:.3px;}
+  .d-close{
+    width:28px;height:28px;border-radius:50%;border:none;background:transparent;color:#4b5563;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .d-close:hover{background:#f1f4f9;}
+  .d-drawer-body{flex:1;overflow:hidden;padding:16px 20px 12px;background:#fbfcfe;}
+  .d-file-hero{
+    border-radius:12px;border:1px solid #e8eef8;background:linear-gradient(135deg,#fafcff 0%,#f2f7ff 100%);
+    padding:14px 16px;display:flex;align-items:center;gap:14px;
+  }
+  .d-hero-icon{
+    width:62px;height:62px;border-radius:12px;flex:none;position:relative;
+    background:linear-gradient(145deg,#e9f2ff 0%,#d6e7ff 100%);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(38,102,210,.12);
+  }
+  .d-hero-icon .file-icon{width:42px;height:44px;border-radius:8px;box-shadow:0 5px 12px rgba(25,86,190,.22);}
+  .d-hero-icon .file-icon svg{width:27px;height:27px;}
+  .d-hero-icon .file-icon .letter{font-size:23px;}
+  .d-hero-icon .file-icon::after{width:13px;height:13px;}
+  .d-hero-info{min-width:0;}
+  .d-hero-name{font-size:17px;font-weight:700;color:#111b2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .d-hero-meta{font-size:11.5px;color:#808da0;margin-top:4px;letter-spacing:.1px;}
+  .d-hero-tags{display:flex;align-items:center;gap:6px;margin-top:8px;}
+  .d-mini-tag{height:19px;padding:0 8px;border-radius:5px;background:#f0f3f8;color:#5f6d82;font-size:10.5px;display:inline-flex;align-items:center;}
+  .d-mini-tag.blue{background:#e8f1ff;color:#2673f2;}
+  .d-mini-tag.ok{background:#e6f7ed;color:#18a358;}
+
+  .d-section{
+    margin-top:12px;background:#fff;border:1px solid #e9eef7;border-radius:11px;
+    box-shadow:0 3px 10px rgba(35,75,140,.035);padding:13px 16px 12px;
+  }
+  .d-sec-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#1c283c;margin-bottom:8px;}
+  .d-sec-ic{width:18px;height:18px;border-radius:4px;background:#e9f2ff;color:#2473f2;display:inline-flex;align-items:center;justify-content:center;}
+  .d-sec-ic .icon{width:11px;height:11px;stroke-width:2;}
+  .d-info-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;}
+  .d-field{display:flex;align-items:center;min-height:31px;border-bottom:1px solid #f2f5f9;font-size:11.5px;}
+  .d-field:nth-last-child(-n+2){border-bottom:none;}
+  .d-field .k{width:54px;color:#8a96a8;flex:none;}
+  .d-field .v{color:#1f2b3e;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .d-field .v.status{color:#18a358;border:1px solid #e5f3eb;background:#f3fbf6;border-radius:10px;padding:1px 9px;font-size:10.5px;font-weight:500;}
+  .d-storage-row{display:flex;align-items:center;font-size:11.5px;min-height:24px;}
+  .d-storage-row .k{width:74px;color:#8a96a8;flex:none;}
+  .d-path{
+    flex:1;height:30px;border-radius:7px;background:#ecf4ff;border:1px solid #dfeafb;color:#27364d;
+    display:flex;align-items:center;padding:0 10px;font-size:11px;letter-spacing:.1px;overflow:hidden;
+    white-space:nowrap;text-overflow:ellipsis;
+  }
+  .d-copy{
+    margin-left:8px;width:28px;height:28px;border-radius:6px;border:none;background:transparent;color:#5f6f86;
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+  }
+  .d-biz-row{display:flex;align-items:center;min-height:30px;border-bottom:1px solid #f2f5f9;font-size:11.5px;}
+  .d-biz-row:last-of-type{border-bottom:none;}
+  .d-biz-row .k{width:62px;color:#8a96a8;flex:none;}
+  .d-biz-row .v{color:#1f2b3e;font-weight:500;}
+  .d-jump{
+    margin-top:8px;height:32px;padding:0 13px;border-radius:7px;border:1px solid #b8d2ff;background:#fff;
+    color:var(--blue);font-size:11.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;
+  }
+  .d-jump .icon{width:13px;height:13px;}
+
+  .d-drawer-foot{
+    height:62px;flex:none;border-top:1px solid #edf1f7;background:#fff;display:flex;align-items:center;
+    justify-content:flex-end;gap:10px;padding:0 22px;
+  }
+  .d-foot-close{
+    height:36px;padding:0 17px;border-radius:8px;border:1px solid #dbe2ec;background:#fff;color:#263247;
+    font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;
+  }
+  .d-foot-download{
+    height:36px;padding:0 20px;border-radius:8px;border:none;background:var(--blue);color:#fff;
+    font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;box-shadow:0 5px 12px rgba(31,111,255,.25);
+  }
+
+  /* 轻微交互态 */
+  button:focus-visible{outline:2px solid #8fb9ff;outline-offset:2px;}
+  @media (prefers-reduced-motion:no-preference){
+    .sub-item,.btn-refresh,.page-btn,.link-btn{transition:all .16s ease;}
+    .btn-refresh:hover{background:#f2f7ff;}
+    .sub-item:not(.active):hover{background:#f5f8fd;}
+    .page-btn.bordered:hover{border-color:#bcd4ff;color:var(--blue);}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SVG 图标库 ===== -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <linearGradient id="cloudGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4aa4ff"/>
+      <stop offset="55%" stop-color="#1f78ff"/>
+      <stop offset="100%" stop-color="#1661f0"/>
+    </linearGradient>
+    <linearGradient id="artSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dcefff"/>
+      <stop offset="100%" stop-color="#f0f9ff"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.8l8.5 7v8.1a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3v-8.1Z"/><path d="M9.5 20.2v-6.3h5v6.3"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7.2" width="18" height="13" rx="2"/><path d="M8.5 7.2V5.4A1.4 1.4 0 0 1 9.9 4h4.2a1.4 1.4 0 0 1 1.4 1.4v1.8M3 12.2h18M10.3 12.2v2h3.4v-2"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3.5h6M10 3.5v5.2l-5.2 9a1.6 1.6 0 0 0 1.4 2.3h11.6a1.6 1.6 0 0 0 1.4-2.3l-5.2-9V3.5"/><path d="M7.2 15.5h9.6"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3.2h6v1.3M8.5 9h7M8.5 12.5h7M8.5 16h4.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.2 16.5h11.6c-1.3-1.5-1.8-3-1.8-5.5a4 4 0 0 0-8 0c0 2.5-.5 4-1.8 5.5Z"/><path d="M10 19.2a2.2 2.2 0 0 0 4 0M12 4v2.6"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.3 13.5a7.7 7.7 0 0 0 0-3l1.7-1.3-1.8-3.1-2 .8a7.4 7.4 0 0 0-2.6-1.5L14.3 3h-4.6l-.3 2.4A7.4 7.4 0 0 0 6.8 6.9l-2-.8-1.8 3.1L4.7 10.5a7.7 7.7 0 0 0 0 3L3 14.8l1.8 3.1 2-.8a7.4 7.4 0 0 0 2.6 1.5l.3 2.4h4.6l.3-2.4a7.4 7.4 0 0 0 2.6-1.5l2 .8 1.8-3.1-1.7-1.3Z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0M16 5.7a3 3 0 0 1 0 5.8M17.5 14.2a5.4 5.4 0 0 1 3.7 5.3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.2" width="14" height="10.2" rx="2"/><path d="M8.4 10.2V7.8a3.6 3.6 0 0 1 7.2 0v2.4M12 14v2.6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2a1.8 1.8 0 0 1 1.8-1.8h4.1l2 2.2h7.3a1.8 1.8 0 0 1 1.8 1.8v8.2a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8V7.2Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.4 4.4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7.5v4.2h-4.2M4 16.5v-4.2h4.2"/><path d="M6.3 9.4a6.4 6.4 0 0 1 10.6-2l3.1 3.1M17.7 14.6a6.4 6.4 0 0 1-10.6 2l-3.1-3.1"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7.2l3.8 3.8v13.2H7z"/><path d="M14.2 3.5v3.8H18M9.7 12h5M9.7 15.3h5"/></symbol>
+  <symbol id="i-doc-fill" viewBox="0 0 24 24"><path d="M6.5 3.5h7.4l4 4v13H6.5z" fill="currentColor" stroke="none"/><path d="M13.8 3.8v3.7H17.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M9.3 12.3h5.4M9.3 15.4h4.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="6.2" rx="1.8"/><rect x="4" y="13.3" width="16" height="6.2" rx="1.8"/><path d="M7 7.6h.1M7 16.4h.1M10.5 7.6H17M10.5 16.4H17"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.8" rx="7.2" ry="2.8"/><path d="M4.8 5.8v6.2c0 1.6 3.2 2.9 7.2 2.9s7.2-1.3 7.2-2.9V5.8M4.8 12v6.2c0 1.6 3.2 2.9 7.2 2.9s7.2-1.3 7.2-2.9V12"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M11 4.2a7.8 7.8 0 1 0 7.8 7.8H11V4.2Z" fill="currentColor" stroke="none"/><path d="M13.4 3.5v7.1h7.1a7.1 7.1 0 0 0-7.1-7.1Z" fill="currentColor" opacity=".65" stroke="none"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m8.2 12.8 5.6-5.6a3.2 3.2 0 0 1 4.5 4.5l-7.2 7.2a5 5 0 0 1-7.1-7.1l6.8-6.8" fill="none" stroke="currentColor" stroke-width="2.1"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.8M7.6 9l4.4-4.4L16.4 9M4.5 15.2v3a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-3"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5.5h16l-6.2 7.2v5.1l-3.6 1.7v-6.8L4 5.5Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.2" height="6.2" rx="1"/><rect x="13.8" y="4" width="6.2" height="6.2" rx="1"/><rect x="4" y="13.8" width="6.2" height="6.2" rx="1"/><rect x="13.8" y="13.8" width="6.2" height="6.2" rx="1"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5v10M7.8 10.6 12 14.8l4.2-4.2M5 19.2h14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11.5" height="11.5" rx="2"/><path d="M16 8V6.2A1.7 1.7 0 0 0 14.3 4.5H6.2A1.7 1.7 0 0 0 4.5 6.2v8.1A1.7 1.7 0 0 0 6.2 16H8"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 7h11M8.5 12h11M8.5 17h11M4.5 7h.1M4.5 12h.1M4.5 17h.1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.8h6V7M6.5 7l.8 12.2h9.4L17.5 7M10 10.8v5M14 10.8v5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1.1.9-1.1 1.8M12 16.8h.1"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.8 8.5 4.4L12 12.6 3.5 8.2 12 3.8ZM4 12.4l8 4.2 8-4.2M4 16.4l8 4.2 8-4.2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.8 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8L12 3.8Z"/></symbol>
+</svg>
+
+<div id="viewport">
+  <div id="stage">
+
+    <!-- ================= 视图 1：管理员 · 文件管理中心 ================= -->
+    <section class="view active" id="view-admin">
+      <aside class="sidebar">
+        <div class="brand">
+          <svg viewBox="0 0 48 34" aria-hidden="true">
+            <path d="M14.5 30.5h21.8a9 9 0 0 0 1-17.9A12.2 12.2 0 0 0 13.3 10 9.8 9.8 0 0 0 14.5 30.5Z" fill="url(#cloudGrad)"/>
+            <path d="M24 25.8V13.6m0 0-5.4 5.4m5.4-5.4 5.4 5.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-title">企业管理后台</span>
+        </div>
+        <nav class="nav">
+          <button class="nav-item"><svg class="icon"><use href="#i-home"/></svg><span>工作台</span></button>
+          <button class="nav-item"><svg class="icon"><use href="#i-briefcase"/></svg><span>项目管理</span><svg class="icon chev"><use href="#i-chevron-down"/></svg></button>
+          <button class="nav-item"><svg class="icon"><use href="#i-flask"/></svg><span>测试管理</span></button>
+          <button class="nav-item"><svg class="icon"><use href="#i-clipboard"/></svg><span>申报审批</span></button>
+          <button class="nav-item">
+            <span class="bell-wrap"><svg class="icon"><use href="#i-bell"/></svg><span class="red-dot"></span></span><span>提醒中心</span>
+          </button>
+          <button class="nav-item"><svg class="icon"><use href="#i-target"/></svg><span>监控中心</span></button>
+          <button class="nav-item"><svg class="icon"><use href="#i-gear"/></svg><span>系统管理</span><svg class="icon chev"><use href="#i-chevron-up"/></svg></button>
+          <div class="subnav">
+            <button class="sub-item"><span>用户</span></button>
+            <button class="sub-item"><span>角色</span></button>
+            <button class="sub-item"><span>部门</span></button>
+            <button class="sub-item"><span>菜单</span></button>
+            <button class="sub-item"><span>系统配置</span></button>
+            <button class="sub-item"><span>通知模板</span></button>
+            <button class="sub-item active"><svg class="icon"><use href="#i-folder"/></svg><span>文件管理中心</span></button>
+          </div>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">文件管理中心</h1>
+            <p class="page-sub">查看系统内所有落盘文件，按类型区分</p>
+          </div>
+          <button class="btn-refresh"><svg class="icon icon-sm"><use href="#i-refresh"/></svg><span>刷新</span></button>
+        </div>
+
+        <div class="stats-row five">
+          <div class="stat-card">
+            <div class="stat-icon blue"><svg class="icon"><use href="#i-doc-fill"/></svg></div>
+            <div class="stat-meta"><span class="stat-label">文件总数</span><span class="stat-value">128</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><svg class="icon"><use href="#i-server"/></svg></div>
+            <div class="stat-meta"><span class="stat-label">占用空间</span><span class="stat-value">256<span class="unit">MB</span></span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue"><svg class="icon"><use href="#i-doc-fill"/></svg></div>
+            <div class="stat-meta"><span class="stat-label">项目文件</span><span class="stat-value">68</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange"><svg class="icon"><use href="#i-mail"/></svg></div>
+            <div class="stat-meta"><span class="stat-label">申报附件</span><span class="stat-value">35</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon gray"><svg class="icon"><use href="#i-database"/></svg></div>
+            <div class="stat-meta"><span class="stat-label">系统文件</span><span class="stat-value">25</span></div>
+          </div>
+        </div>
+
+        <div class="filter-card">
+          <div class="search-box"><svg class="icon"><use href="#i-search"/></svg><span>搜索文件名称</span></div>
+          <div class="seg">
+            <button class="active">全部</button>
+            <button>项目文件</button>
+            <button>申报附件</button>
+            <button>系统文件</button>
+          </div>
+          <div class="select-box"><span>全部上传人</span><svg class="icon chev"><use href="#i-chevron-down"/></svg></div>
+          <div class="date-box">
+            <svg class="icon"><use href="#i-calendar"/></svg><span>开始日期</span><span class="dash">—</span><span>结束日期</span>
+            <svg class="icon" style="margin-left:auto"><use href="#i-calendar"/></svg>
+          </div>
+          <div class="select-box"><span>全部状态</span><svg class="icon chev"><use href="#i-chevron-down"/></svg></div>
+          <button class="btn-reset"><svg class="icon icon-sm"><use href="#i-refresh"/></svg><span>重置</span></button>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <colgroup>
+              <col class="col-name"><col class="col-type"><col class="col-biz"><col class="col-ver"><col class="col-user">
+              <col class="col-time"><col class="col-size"><col class="col-status"><col class="col-ops">
+            </colgroup>
+            <thead>
+              <tr><th>文件名</th><th>类型</th><th>业务归属</th><th>版本</th><th>上传人</th><th>上传时间</th><th>大小</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="file-cell"><span class="file-icon fi-pdf"><svg viewBox="0 0 24 24"><path d="M7.4 18.2c1.7-3.8 3.4-7.8 5.2-12.2 1.2 2.6 2.6 6.6 3.9 11.6M8.5 14c2.9-.7 5.4-.8 7.7-.4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="fname">项目实施方案.pdf</span></div></td>
+                <td><span class="tag project">项目文件</span></td><td>项目管理</td><td>v1.2</td><td>张三</td><td>2024-05-20 10:30</td><td>2.45 MB</td>
+                <td><span class="tag ok">正常</span></td>
+                <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="file-cell"><span class="file-icon fi-excel"><span class="letter">X</span></span><span class="fname">申报材料-2024.xlsx</span></div></td>
+                <td><span class="tag apply">申报附件</span></td><td>申报审批</td><td>v1.0</td><td>李四</td><td>2024-05-19 16:45</td><td>1.20 MB</td>
+                <td><span class="tag ok">正常</span></td>
+                <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="file-cell"><span class="file-icon fi-ppt"><span class="letter">P</span></span><span class="fname">系统操作手册.pptx</span></div></td>
+                <td><span class="tag system">系统文件</span></td><td>系统管理</td><td>v2.1</td><td>王五</td><td>2024-05-18 09:15</td><td>3.60 MB</td>
+                <td><span class="tag ok">正常</span></td>
+                <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="file-cell"><span class="file-icon fi-img"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.2" fill="#fff"/><circle cx="9" cy="10" r="1.6" fill="#2d82ff"/><path d="M5.8 16.3l4-3.7 2.7 2.3 2.3-2 3.4 3.4" fill="#2d82ff"/></svg></span><span class="fname">项目现场照片.jpg</span></div></td>
+                <td><span class="tag project">项目文件</span></td><td>项目管理</td><td>v1.0</td><td>赵六</td><td>2024-05-17 14:20</td><td>5.80 MB</td>
+                <td><span class="tag ok">正常</span></td>
+                <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="file-cell"><span class="file-icon fi-pdf"><svg viewBox="0 0 24 24"><path d="M7.4 18.2c1.7-3.8 3.4-7.8 5.2-12.2 1.2 2.6 2.6 6.6 3.9 11.6M8.5 14c2.9-.7 5.4-.8 7.7-.4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="fname">审批流程说明.pdf</span></div></td>
+                <td><span class="tag apply">申报附件</span></td><td>申报审批</td><td>v1.1</td><td>钱七</td><td>2024-05-16 11:05</td><td>1.05 MB</td>
+                <td><span class="tag ok">正常</span></td>
+                <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <span>共 128 条</span>
+            <span class="page-size"><span>每页 10 条</span><svg class="icon icon-xs"><use href="#i-chevron-down"/></svg></span>
+            <button class="page-btn bordered disabled">‹&nbsp;上一页</button>
+            <div class="pager">
+              <button class="page-btn active">1</button>
+              <button class="page-btn">2</button>
+              <button class="page-btn">3</button>
+            </div>
+            <button class="page-btn bordered">下一页&nbsp;›</button>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ================= 视图 2：文件详情抽屉 ================= -->
+    <section class="view" id="view-detail">
+      <div class="d-app">
+        <aside class="d-sidebar">
+          <div class="d-logo">
+            <span class="d-logo-mark"></span>
+            <span class="d-logo-text">企业管理平台</span>
+          </div>
+          <nav class="d-nav">
+            <button class="d-nav-item"><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button>
+            <button class="d-nav-item active"><svg class="icon"><use href="#i-folder"/></svg><span>文件管理</span></button>
+            <button class="d-nav-item"><svg class="icon"><use href="#i-briefcase"/></svg><span>项目管理</span></button>
+            <button class="d-nav-item"><svg class="icon"><use href="#i-layers"/></svg><span>任务管理</span></button>
+            <button class="d-nav-item"><svg class="icon"><use href="#i-users"/></svg><span>团队协作</span></button>
+            <button class="d-nav-item"><svg class="icon"><use href="#i-chart"/></svg><span>数据统计</span></button>
+            <button class="d-nav-item"><svg class="icon"><use href="#i-gear"/></svg><span>系统设置</span></button>
+            <button class="d-nav-item"><svg class="icon"><use href="#i-help"/></svg><span>帮助中心</span></button>
+          </nav>
+          <div class="d-side-art">
+            <div class="d-art-card">
+              <svg viewBox="0 0 170 126" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="170" height="126" fill="url(#artSky)"/>
+                <circle cx="128" cy="28" r="14" fill="#fff" opacity=".75"/>
+                <path d="M0 92c24-22 41-35 62-31 18 3 27 17 43 13 21-5 37-26 65-23v75H0Z" fill="#c9e6f5" opacity=".8"/>
+                <path d="M0 106c25-16 48-23 69-15 24 10 37 12 58 1 17-9 30-8 43-4v38H0Z" fill="#a8d9c9" opacity=".8"/>
+                <path d="M0 114c32-10 57-9 84 0 27 9 53 7 86-3v15H0Z" fill="#7bc3b0" opacity=".65"/>
+                <rect x="68" y="88" width="30" height="20" rx="2" fill="#fff" opacity=".9"/>
+                <path d="m64 90 19-14 19 14Z" fill="#6b88a6"/>
+                <rect x="79" y="97" width="8" height="11" fill="#8fb7d4"/>
+                <rect x="72" y="93" width="5" height="5" fill="#a9d3ef"/>
+                <rect x="90" y="93" width="5" height="5" fill="#a9d3ef"/>
+                <path d="M33 87c6-13 14-18 22-17 6 1 9 7 14 6v27H33Z" fill="#79b8c9" opacity=".75"/>
+                <path d="M115 91c7-11 13-16 20-15 6 1 9 7 15 6v27h-35Z" fill="#83c5b2" opacity=".7"/>
+              </svg>
+            </div>
+            <div class="d-art-text"><b>高效管理</b>赋能业务增长</div>
+          </div>
+        </aside>
+
+        <div class="d-right">
+          <div class="d-topbar">
+            <span class="d-menu-ic"><svg class="icon icon-sm"><use href="#i-menu"/></svg></span>
+            <div class="d-crumb">
+              <span>首页</span><span class="sep">›</span><span>文件管理</span><span class="sep">›</span><span class="current">文件管理中心</span>
+            </div>
+            <div class="d-top-search"><svg class="icon"><use href="#i-search"/></svg><span>搜索文件、项目、关键词...</span></div>
+            <span class="d-top-bell"><svg class="icon icon-sm"><use href="#i-bell"/></svg><span class="red-dot"></span></span>
+            <div class="d-top-user"><span class="d-top-avatar"><svg class="icon"><use href="#i-user"/></svg></span><span>管理员</span><svg class="icon icon-xs"><use href="#i-chevron-down"/></svg></div>
+          </div>
+
+          <div class="d-content">
+            <h1 class="d-page-title">文件管理中心</h1>
+            <p class="d-page-sub">集中管理企业文件，支持上传、分类、分享与权限控制</p>
+            <div class="d-actions">
+              <button class="d-btn-primary"><svg class="icon icon-xs"><use href="#i-upload"/></svg><span>上传文件</span></button>
+              <button class="d-btn-ghost"><svg class="icon icon-xs"><use href="#i-folder"/></svg><span>新建文件夹</span></button>
+              <button class="d-btn-ghost right"><svg class="icon icon-xs"><use href="#i-filter"/></svg><span>筛选</span></button>
+              <button class="d-btn-ghost"><svg class="icon icon-xs"><use href="#i-grid"/></svg><span>更多</span></button>
+            </div>
+            <div class="d-stats">
+              <div class="d-stat">
+                <div class="d-stat-ic"><svg class="icon"><use href="#i-doc-fill"/></svg></div>
+                <div><div class="d-stat-label">全部文件</div><div class="d-stat-num">1,280</div><div class="d-stat-delta">较上月<b>+12%</b></div></div>
+              </div>
+              <div class="d-stat">
+                <div class="d-stat-ic green"><svg class="icon"><use href="#i-star"/></svg></div>
+                <div><div class="d-stat-label">收藏文件</div><div class="d-stat-num">256</div><div class="d-stat-delta">较上月<b>+8%</b></div></div>
+              </div>
+              <div class="d-stat">
+                <div class="d-stat-ic blue"><svg class="icon"><use href="#i-layers"/></svg></div>
+                <div><div class="d-stat-label">共享文件</div><div class="d-stat-num">180</div><div class="d-stat-delta">较上月<b>+5%</b></div></div>
+              </div>
+              <div class="d-stat">
+                <div class="d-stat-ic red"><svg class="icon"><use href="#i-trash"/></svg></div>
+                <div><div class="d-stat-label">回收站</div><div class="d-stat-num">68</div><div class="d-stat-delta">较上月<b class="down">-3%</b></div></div>
+              </div>
+            </div>
+
+            <div class="d-table-card">
+              <table>
+                <colgroup><col style="width:36px"><col style="width:32%"><col style="width:12%"><col style="width:11%"><col style="width:11%"><col style="width:15%"><col style="width:10%"><col style="width:36px"></colgroup>
+                <thead><tr><th><span class="d-check"></span></th><th>文件名</th><th>文件类型</th><th>文件大小</th><th>上传人</th><th>上传时间</th><th>存储状态</th><th></th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><span class="d-check"></span></td>
+                    <td><div class="d-file"><span class="file-icon fi-word"><span class="letter">W</span></span><span>项目实施方案 v2.docx</span></div></td>
+                    <td>项目文件</td><td>2.4 MB</td><td>周滔</td><td>2026-12-17 11:20</td><td><span class="d-pill">正常</span></td><td><span class="d-more">···</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="d-check"></span></td>
+                    <td><div class="d-file"><span class="file-icon fi-ppt"><span class="letter">P</span></span><span>产品演示文稿.pptx</span></div></td>
+                    <td>演示文件</td><td>5.6 MB</td><td>李娜</td><td>2026-12-16 14:32</td><td><span class="d-pill">正常</span></td><td><span class="d-more">···</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="d-check"></span></td>
+                    <td><div class="d-file"><span class="file-icon fi-excel"><span class="letter">X</span></span><span>项目预算表.xlsx</span></div></td>
+                    <td>表格文件</td><td>1.8 MB</td><td>王强</td><td>2026-12-15 10:05</td><td><span class="d-pill">正常</span></td><td><span class="d-more">···</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="d-check"></span></td>
+                    <td><div class="d-file"><span class="file-icon fi-pdf"><svg viewBox="0 0 24 24"><path d="M7.4 18.2c1.7-3.8 3.4-7.8 5.2-12.2 1.2 2.6 2.6 6.6 3.9 11.6M8.5 14c2.9-.7 5.4-.8 7.7-.4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>需求文档.pdf</span></div></td>
+                    <td>文档文件</td><td>3.2 MB</td><td>赵敏</td><td>2026-12-14 16:18</td><td><span class="d-pill">正常</span></td><td><span class="d-more">···</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="d-check"></span></td>
+                    <td><div class="d-file"><span class="file-icon fi-excel"><span class="letter">X</span></span><span>项目预算明细表.xlsx</span></div></td>
+                    <td>表格文件</td><td>1.2 MB</td><td>李娜</td><td>2026-12-13 16:40</td><td><span class="d-pill">正常</span></td><td><span class="d-more">···</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="d-check"></span></td>
+                    <td><div class="d-file"><span class="file-icon fi-word"><span class="letter">W</span></span><span>系统设计方案.docx</span></div></td>
+                    <td>项目文件</td><td>4.1 MB</td><td>陈明</td><td>2026-12-13 09:22</td><td><span class="d-pill">正常</span></td><td><span class="d-more">···</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="d-table-foot">
+                <span>共 1,280 条</span>
+                <div class="d-pager"><span>1</span><span>2</span><span>3</span><span>···</span><span>128</span><span>›</span><span class="size">10 条/页 <svg class="icon icon-xs"><use href="#i-chevron-down"/></svg></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-mask" data-detail-close></div>
+
+        <aside class="d-drawer" aria-label="文件详情">
+          <div class="d-drawer-head">
+            <span class="d-drawer-title">文件详情</span>
+            <button class="d-close" data-detail-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="d-drawer-body">
+            <div class="d-file-hero">
+              <div class="d-hero-icon"><span class="file-icon fi-word"><span class="letter">W</span></span></div>
+              <div class="d-hero-info">
+                <div class="d-hero-name">项目实施方案 v2.docx</div>
+                <div class="d-hero-meta">DOCX • 2.4 MB</div>
+                <div class="d-hero-tags"><span class="d-mini-tag blue">项目文件</span><span class="d-mini-tag">v2</span><span class="d-mini-tag ok">正常</span></div>
+              </div>
+            </div>
+
+            <div class="d-section">
+              <div class="d-sec-title"><span class="d-sec-ic"><svg class="icon"><use href="#i-doc-fill"/></svg></span><span>基本信息</span></div>
+              <div class="d-info-grid">
+                <div class="d-field"><span class="k">文件名</span><span class="v">项目实施方案 v2.docx</span></div>
+                <div class="d-field"><span class="k">文件类型</span><span class="v">项目文件</span></div>
+                <div class="d-field"><span class="k">文件大小</span><span class="v">2.4 MB</span></div>
+                <div class="d-field"><span class="k">文件格式</span><span class="v">DOCX</span></div>
+                <div class="d-field"><span class="k">版本号</span><span class="v">v2</span></div>
+                <div class="d-field"><span class="k">上传人</span><span class="v">周滔</span></div>
+                <div class="d-field"><span class="k">上传时间</span><span class="v">2026-12-17 11:20</span></div>
+                <div class="d-field"><span class="k">存储状态</span><span class="v status">正常</span></div>
+              </div>
+            </div>
+
+            <div class="d-section">
+              <div class="d-sec-title"><span class="d-sec-ic"><svg class="icon"><use href="#i-server"/></svg></span><span>存储信息</span></div>
+              <div class="d-storage-row">
+                <span class="k">相对存储路径</span>
+                <div class="d-path"><span>project/files/202612/xxx.docx</span></div>
+                <button class="d-copy" aria-label="复制路径"><svg class="icon icon-sm"><use href="#i-copy"/></svg></button>
+              </div>
+            </div>
+
+            <div class="d-section" style="margin-bottom:2px">
+              <div class="d-sec-title"><span class="d-sec-ic"><svg class="icon"><use href="#i-layers"/></svg></span><span>业务归属</span></div>
+              <div class="d-biz-row"><span class="k">业务类型</span><span class="v">项目管理</span></div>
+              <div class="d-biz-row"><span class="k">业务名称</span><span class="v">企业信息化建设项目</span></div>
+              <button class="d-jump"><svg class="icon"><use href="#i-arrow-right"/></svg><span>前往业务页面</span></button>
+            </div>
+          </div>
+          <div class="d-drawer-foot">
+            <button class="d-foot-close" data-detail-close><span style="display:inline-flex"><svg class="icon icon-sm"><use href="#i-x"/></svg></span><span>关闭</span></button>
+            <button class="d-foot-download"><span style="display:inline-flex"><svg class="icon icon-sm"><use href="#i-download"/></svg></span><span>下载</span></button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= 视图 3：个人中心 · 我的文件 ================= -->
+    <section class="view" id="view-my">
+      <header class="my-topbar">
+        <div class="my-brand">
+          <svg class="logo-cloud" viewBox="0 0 48 34" aria-hidden="true">
+            <path d="M14.5 30.5h21.8a9 9 0 0 0 1-17.9A12.2 12.2 0 0 0 13.3 10 9.8 9.8 0 0 0 14.5 30.5Z" fill="url(#cloudGrad)"/>
+            <path d="M24 25.8V13.6m0 0-5.4 5.4m5.4-5.4 5.4 5.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-title">企业管理平台</span>
+        </div>
+        <div class="my-top-right">
+          <span class="top-bell"><svg class="icon"><use href="#i-bell"/></svg><span class="red-dot"></span></span>
+          <div class="top-user">
+            <span class="avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 22a8 8 0 0 1 16 0Z"/></svg></span>
+            <span>张三</span>
+            <svg class="icon icon-xs"><use href="#i-chevron-down"/></svg>
+          </div>
+        </div>
+      </header>
+
+      <div class="my-body">
+        <aside class="my-left">
+          <div class="profile-card">
+            <span class="avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 22a8 8 0 0 1 16 0Z"/></svg></span>
+            <div><div class="profile-name">张三</div><div class="profile-role">企业用户</div></div>
+          </div>
+          <div class="my-menu">
+            <div class="my-menu-title"><svg class="icon"><use href="#i-user"/></svg><span>个人中心</span></div>
+            <button class="my-menu-item"><svg class="icon"><use href="#i-user"/></svg><span>个人资料</span></button>
+            <button class="my-menu-item"><svg class="icon"><use href="#i-lock"/></svg><span>修改密码</span></button>
+            <button class="my-menu-item"><svg class="icon"><use href="#i-bell"/></svg><span>消息通知</span></button>
+            <button class="my-menu-item active"><svg class="icon"><use href="#i-folder"/></svg><span>我的文件</span></button>
+          </div>
+        </aside>
+
+        <main class="my-main">
+          <div class="page-head" style="height:52px">
+            <div>
+              <h1 class="page-title">我的文件</h1>
+              <p class="page-sub">查看我上传的全部文件</p>
+            </div>
+            <button class="btn-refresh"><svg class="icon icon-sm"><use href="#i-refresh"/></svg><span>刷新</span></button>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-icon blue"><svg class="icon"><use href="#i-folder"/></svg></div>
+              <div class="stat-meta">
+                <span class="stat-label">我的文件</span>
+                <span class="stat-value-row"><span class="stat-value">26</span><span class="info-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5h.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green"><svg class="icon"><use href="#i-pie"/></svg></div>
+              <div class="stat-meta">
+                <span class="stat-label">占用空间</span>
+                <span class="stat-value-row"><span class="stat-value">48<span class="unit">MB</span></span><span class="info-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5h.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon orange"><svg class="icon"><use href="#i-briefcase"/></svg></div>
+              <div class="stat-meta"><span class="stat-label">项目文件</span><span class="stat-value">18</span></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="background:#f0eaff;color:#9b6bff"><svg class="icon"><use href="#i-paperclip"/></svg></div>
+              <div class="stat-meta"><span class="stat-label">申报附件</span><span class="stat-value">8</span></div>
+            </div>
+          </div>
+
+          <div class="filter-card">
+            <div class="search-box"><svg class="icon"><use href="#i-search"/></svg><span>搜索文件名称</span></div>
+            <div class="seg">
+              <button class="active">全部</button>
+              <button>项目文件</button>
+              <button>申报附件</button>
+              <button>系统文件</button>
+            </div>
+            <div class="date-box">
+              <svg class="icon"><use href="#i-calendar"/></svg><span>开始日期</span><span class="dash">-</span><span>结束日期</span>
+              <svg class="icon"><use href="#i-calendar"/></svg>
+            </div>
+            <div class="select-box"><span>全部状态</span><svg class="icon chev"><use href="#i-chevron-down"/></svg></div>
+            <button class="btn-reset"><span>重置</span></button>
+          </div>
+
+          <div class="table-card">
+            <table>
+              <colgroup>
+                <col class="col-name"><col class="col-type"><col class="col-biz"><col class="col-ver"><col class="col-user">
+                <col class="col-time"><col class="col-size"><col class="col-status"><col class="col-ops">
+              </colgroup>
+              <thead>
+                <tr><th>文件名</th><th>类型</th><th>业务归属</th><th>版本</th><th>上传人</th><th>上传时间</th><th>大小</th><th>状态</th><th>操作</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="file-cell"><span class="file-icon fi-pdf"><svg viewBox="0 0 24 24"><path d="M7.4 18.2c1.7-3.8 3.4-7.8 5.2-12.2 1.2 2.6 2.6 6.6 3.9 11.6M8.5 14c2.9-.7 5.4-.8 7.7-.4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="fname">项目实施方案.pdf</span></div></td>
+                  <td><span class="tag project">项目文件</span></td><td>智慧园区项目</td><td>v1.2</td><td>张三</td><td>2024-05-10 10:24</td><td>2.4 MB</td><td><span class="tag ok">正常</span></td>
+                  <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="file-cell"><span class="file-icon fi-word"><span class="letter">W</span></span><span class="fname">申报材料.docx</span></div></td>
+                  <td><span class="tag apply">申报附件</span></td><td>企业资质申报</td><td>v1.0</td><td>张三</td><td>2024-05-08 16:17</td><td>5.6 MB</td><td><span class="tag ok">正常</span></td>
+                  <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="file-cell"><span class="file-icon fi-pdf"><svg viewBox="0 0 24 24"><path d="M7.4 18.2c1.7-3.8 3.4-7.8 5.2-12.2 1.2 2.6 2.6 6.6 3.9 11.6M8.5 14c2.9-.7 5.4-.8 7.7-.4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="fname">系统操作手册.pdf</span></div></td>
+                  <td><span class="tag system">系统文件</span></td><td>系统管理</td><td>v2.1</td><td>张三</td><td>2024-05-06 09:15</td><td>1.8 MB</td><td><span class="tag ok">正常</span></td>
+                  <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="file-cell"><span class="file-icon fi-excel"><span class="letter">X</span></span><span class="fname">项目预算表.xlsx</span></div></td>
+                  <td><span class="tag project">项目文件</span></td><td>智慧园区项目</td><td>v1.3</td><td>张三</td><td>2024-05-03 14:28</td><td>3.2 MB</td><td><span class="tag ok">正常</span></td>
+                  <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="file-cell"><span class="file-icon fi-word"><span class="letter">W</span></span><span class="fname">专利申报书.docx</span></div></td>
+                  <td><span class="tag apply">申报附件</span></td><td>知识产权申报</td><td>v1.1</td><td>张三</td><td>2024-04-28 11:09</td><td>4.1 MB</td><td><span class="tag ok">正常</span></td>
+                  <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="file-cell"><span class="file-icon fi-pdf"><svg viewBox="0 0 24 24"><path d="M7.4 18.2c1.7-3.8 3.4-7.8 5.2-12.2 1.2 2.6 2.6 6.6 3.9 11.6M8.5 14c2.9-.7 5.4-.8 7.7-.4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="fname">系统配置说明.pdf</span></div></td>
+                  <td><span class="tag system">系统文件</span></td><td>系统管理</td><td>v1.0</td><td>张三</td><td>2024-04-25 13:42</td><td>1.2 MB</td><td><span class="tag ok">正常</span></td>
+                  <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="file-cell"><span class="file-icon fi-excel"><span class="letter">X</span></span><span class="fname">项目进度计划.xlsx</span></div></td>
+                  <td><span class="tag project">项目文件</span></td><td>智慧园区项目</td><td>v1.4</td><td>张三</td><td>2024-04-20 15:33</td><td>2.6 MB</td><td><span class="tag ok">正常</span></td>
+                  <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+                </tr>
+                <tr>
+                  <td><div class="file-cell"><span class="file-icon fi-word"><span class="letter">W</span></span><span class="fname">附件说明.docx</span></div></td>
+                  <td><span class="tag apply">申报附件</span></td><td>企业资质申报</td><td>v1.0</td><td>张三</td><td>2024-04-18 10:06</td><td>0.9 MB</td><td><span class="tag ok">正常</span></td>
+                  <td><div class="ops"><button class="link-btn" data-detail>详情</button><button class="link-btn">下载</button><button class="link-btn">前往业务页面</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="table-footer">
+              <span>共 26 条</span>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="pager">
+                  <button class="page-btn arrow disabled">‹</button>
+                  <button class="page-btn active">1</button>
+                  <button class="page-btn">2</button>
+                  <button class="page-btn">3</button>
+                  <button class="page-btn">4</button>
+                  <button class="page-btn">5</button>
+                  <button class="page-btn">···</button>
+                  <button class="page-btn">6</button>
+                  <button class="page-btn arrow">›</button>
+                </div>
+                <span class="page-size"><span>10 条/页</span><svg class="icon icon-xs"><use href="#i-chevron-down"/></svg></span>
+                <span class="jump-page"><span>前往</span><input value="1" aria-label="页码"><span>页</span></span>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  function fitStage(){
+    var w = window.innerWidth, h = window.innerHeight;
+    var scale = Math.min(w / 1440, h / 810);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  var views = ['admin', 'detail', 'my'];
+  function showView(){
+    var key = (location.hash || '#admin').replace(/^#\/?/, '');
+    if (views.indexOf(key) === -1) key = 'admin';
+    document.querySelectorAll('.view').forEach(function(v){
+      v.classList.toggle('active', v.id === 'view-' + key);
+    });
+  }
+  window.addEventListener('hashchange', showView);
+  showView();
+
+  document.querySelectorAll('[data-detail]').forEach(function(btn){
+    btn.addEventListener('click', function(){ location.hash = 'detail'; });
+  });
+  document.querySelectorAll('[data-detail-close]').forEach(function(btn){
+    btn.addEventListener('click', function(){ location.hash = 'admin'; });
+  });
+
+  // 键盘 1 / 2 / 3 快速切换三张页面
+  window.addEventListener('keydown', function(e){
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') location.hash = 'admin';
+    if (e.key === '2') location.hash = 'detail';
+    if (e.key === '3') location.hash = 'my';
+  });
+})();
+</script>
+</body>
+</html>

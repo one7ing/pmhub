@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PMHub 监控中心 · 告警看板图形化方案</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --brand-50: #eaf3ff; --brand-500: #1f6fff; --brand-600: #155ee8;
+    --ink-0: #0b162b; --ink-1: #172236; --ink-2: #2c3a4f; --ink-3: #6b778c; --ink-4: #8a96a8; --ink-5: #a9b4c4;
+    --line-1: #d8dde6; --line-2: #e3e7ee; --line-3: #edf0f4;
+    --card: #ffffff; --page: #f2f3f5; --sub: #f7f8fa;
+    --success: #16a75a; --warning: #e8780b; --danger: #d92d20;
+    --num: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+    --mono: Consolas, "Cascadia Mono", monospace;
+  }
+  html, body { background: var(--page); color: var(--ink-1); font-family: "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  body { width: 1440px; padding: 18px 28px 22px; }
+
+  /* 顶部 */
+  .crumb { font-size: 12px; color: var(--ink-4); line-height: 18px; }
+  .crumb b { color: var(--ink-3); font-weight: 500; }
+  .crumb span { margin: 0 6px; color: var(--ink-5); }
+  .page-head { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+  .page-head h1 { display: inline-flex; align-items: baseline; gap: 12px; font-size: 22px; font-weight: 700; color: var(--ink-1); letter-spacing: .3px; }
+  .page-head .sub { font-size: 12px; color: var(--ink-4); font-weight: 400; letter-spacing: 0; }
+  .head-right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--ink-3); }
+  .switch { display: inline-flex; align-items: center; gap: 7px; }
+  .switch .track { width: 30px; height: 16px; border-radius: 8px; background: var(--brand-500); position: relative; }
+  .switch .track::after { content: ''; position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  .stamp { font-family: var(--mono); color: var(--ink-4); }
+  .btn { height: 30px; padding: 0 12px; border: 1px solid var(--line-1); background: #fff; border-radius: 6px; font-size: 12px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 5px; }
+  .view-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; border-bottom: 1px solid var(--line-2); }
+  .view-tabs { display: flex; gap: 26px; }
+  .view-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 9px 2px 10px; font-size: 14px; color: var(--ink-3); }
+  .view-tab b { font-family: var(--num); font-size: 12px; color: var(--ink-4); font-weight: 600; }
+  .view-tab.on { color: var(--brand-600); font-weight: 700; }
+  .view-tab.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 1px; background: var(--brand-500); }
+  .view-tab.on b { color: var(--brand-600); }
+  .view-note { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-4); }
+  .view-note i { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+
+  /* 卡片 */
+  .card { background: var(--card); border: 1px solid #e4e7ec; border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04); min-width: 0; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px 6px; min-height: 40px; }
+  .panel-head .tt { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 700; color: var(--ink-1); }
+  .panel-head .tt small { font-size: 12px; font-weight: 400; color: var(--ink-4); }
+  .panel-head .right { font-size: 12px; color: var(--ink-4); display: inline-flex; align-items: center; gap: 12px; }
+  .legend { display: inline-flex; align-items: center; gap: 12px; font-size: 12px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .legend .c { background: var(--danger); }
+  .legend .w { background: var(--warning); }
+
+  .row1 { display: grid; grid-template-columns: minmax(0, 1fr) 452px; gap: 14px; margin-top: 14px; align-items: stretch; }
+  .row2 { display: grid; grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr) minmax(0, .75fr); gap: 14px; margin-top: 14px; align-items: stretch; }
+  .row3 { margin-top: 14px; }
+  .row1 .card { min-height: 252px; }
+  .row2 .card { min-height: 264px; }
+
+  /* 趋势图 */
+  .trend-card { display: flex; flex-direction: column; }
+  .trend-wrap { flex: 1; padding: 0 12px 6px; display: flex; align-items: center; }
+  .trend-wrap svg { display: block; width: 100%; height: 194px; }
+
+  /* 活动构成 */
+  .compose-card { display: flex; flex-direction: column; }
+  .compose-body { flex: 1; display: flex; align-items: center; gap: 10px; padding: 2px 16px 4px; }
+  .donut-wrap { width: 156px; height: 144px; flex: none; }
+  .donut-wrap svg { display: block; width: 100%; height: 100%; }
+  .compose-legend { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .cl-row { display: flex; align-items: center; gap: 8px; }
+  .cl-row i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .cl-row.c i { background: var(--danger); }
+  .cl-row.w i { background: var(--warning); }
+  .cl-row .nm { font-size: 13px; color: var(--ink-2); flex: 1; }
+  .cl-row b { font-family: var(--num); font-size: 20px; font-weight: 700; color: var(--ink-1); line-height: 1; }
+  .cl-row small { font-size: 12px; color: var(--ink-4); }
+  .status-block { padding: 10px 16px 13px; border-top: 1px solid var(--line-3); }
+  .status-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin-bottom: 8px; }
+  .status-top b { font-family: var(--num); font-weight: 600; color: var(--ink-1); }
+  .status-bar { height: 8px; border-radius: 4px; background: #eef1f5; overflow: hidden; display: flex; }
+  .status-bar .todo { background: #c7ced9; }
+  .status-bar .doing { background: var(--brand-500); }
+  .status-labels { display: flex; align-items: center; gap: 16px; margin-top: 7px; font-size: 12px; color: var(--ink-3); }
+  .status-labels span { display: inline-flex; align-items: center; gap: 5px; }
+  .status-labels i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .status-labels .todo i { background: #c7ced9; }
+  .status-labels .doing i { background: var(--brand-500); }
+
+  /* 服务分布条形图 */
+  .bars-body { padding: 12px 16px 16px; }
+  .bars-axis { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-family: var(--num); font-size: 12px; color: var(--ink-4); }
+  .bars-axis .name-space { width: 72px; flex: none; }
+  .bars-axis .ticks { flex: 1; display: flex; justify-content: space-between; }
+  .bars-axis .count-space { width: 34px; flex: none; }
+  .bar-row { display: flex; align-items: center; gap: 10px; height: 30px; margin-bottom: 16px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-row .nm { width: 72px; flex: none; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+  .bar-track { position: relative; flex: 1; height: 16px; border-radius: 3px; background: #f4f6f8; background-image: linear-gradient(to right, #e8ecf1 1px, transparent 1px); background-size: 25% 100%; overflow: hidden; }
+  .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; display: flex; overflow: hidden; border-radius: 3px; z-index: 1; }
+  .bar-fill .seg-c { background: var(--danger); height: 100%; }
+  .bar-fill .seg-w { background: var(--warning); height: 100%; }
+  .bar-row .total { width: 34px; flex: none; text-align: right; font-family: var(--num); font-size: 14px; font-weight: 700; color: var(--ink-1); }
+  .bars-note { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line-3); font-size: 12px; color: var(--ink-4); }
+  .bars-note b { font-family: var(--num); color: var(--ink-2); font-weight: 600; }
+
+  /* 热力图 */
+  .heat-body { padding: 6px 16px 14px; }
+  .heat-cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin-left: 72px; margin-bottom: 5px; font-family: var(--num); font-size: 11px; color: var(--ink-4); text-align: center; }
+  .heat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .heat-row:last-of-type { margin-bottom: 0; }
+  .heat-row .nm { width: 64px; flex: none; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+  .heat-cells { flex: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+  .heat-cell { height: 27px; border-radius: 3px; background: #f4f6f8; display: flex; align-items: center; justify-content: center; font-family: var(--num); font-size: 12px; font-weight: 600; }
+  .heat-cell.l1 { background: #ffe8cf; color: #8a5a24; }
+  .heat-cell.l2 { background: #f6b36b; color: #4a2600; }
+  .heat-cell.l3 { background: var(--warning); color: #fff; }
+  .heat-legend { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-3); font-size: 12px; color: var(--ink-3); }
+  .heat-legend span { width: 18px; height: 14px; border-radius: 2px; display: inline-block; }
+  .heat-legend .l0 { background: #f4f6f8; border: 1px solid #e8ecf1; }
+  .heat-legend .l1 { background: #ffe8cf; }
+  .heat-legend .l2 { background: #f6b36b; }
+  .heat-legend .l3 { background: var(--warning); }
+  .heat-legend em { font-style: normal; margin: 0 2px 0 0; }
+
+  /* 恢复时长 */
+  .recovery-wrap { padding: 4px 12px 10px; display: flex; align-items: center; }
+  .recovery-wrap svg { display: block; width: 100%; height: 196px; }
+
+  /* 活动告警时间线 */
+  .timeline-card { min-height: 202px; }
+  .tl-head, .tl-lane { display: grid; grid-template-columns: 326px minmax(0, 1fr) 140px; column-gap: 14px; align-items: center; }
+  .tl-head { padding: 2px 16px 4px; font-size: 12px; color: var(--ink-4); height: 24px; }
+  .tl-axis { position: relative; height: 100%; }
+  .tl-axis .tick { position: absolute; top: 2px; font-family: var(--num); font-size: 12px; color: var(--ink-4); transform: translateX(-50%); }
+  .tl-axis .tick.first { transform: none; }
+  .tl-axis .tick.now { transform: none; color: var(--brand-600); font-family: "Microsoft YaHei", sans-serif; }
+  .tl-body { padding: 0 16px 10px; }
+  .tl-lane { height: 46px; border-top: 1px solid var(--line-3); }
+  .tl-info { min-width: 0; padding-left: 2px; }
+  .tl-title { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--ink-1); white-space: nowrap; }
+  .tl-sub { margin-top: 4px; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .level { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; flex: none; }
+  .level i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .level.crit { color: var(--danger); }
+  .level.warn { color: var(--warning); }
+  .tl-track { position: relative; height: 100%; border-left: 1px solid var(--line-2); border-right: 1px dashed #9dbcf5; }
+  .tl-track .vline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-3); }
+  .tl-bar { position: absolute; top: 50%; transform: translateY(-50%); height: 10px; border-radius: 5px; }
+  .tl-bar.crit { background: var(--danger); }
+  .tl-bar.warn { background: var(--warning); }
+  .tl-bar::after { content: ''; position: absolute; right: -1px; top: 50%; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; transform: translate(50%, -50%); box-shadow: 0 0 0 1px rgba(23,34,54,.1); }
+  .tl-bar.crit::after { background: var(--danger); }
+  .tl-bar.warn::after { background: var(--warning); }
+  .tl-state { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .tl-state .line { display: inline-flex; align-items: center; gap: 5px; }
+  .tl-state .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-4); flex: none; }
+  .tl-state .dot.todo { background: #9aa5b5; }
+  .tl-state .dot.doing { background: var(--brand-500); }
+  .tl-state .doing-text { color: var(--brand-600); }
+  .tl-state a { color: var(--brand-600); text-decoration: none; font-size: 12px; }
+</style>
+</head>
+<body>
+
+  <div class="crumb">管理后台<span>/</span>监控中心<span>/</span><b>告警看板</b></div>
+
+  <div class="page-head">
+    <h1>告警看板 <span class="sub">图形化态势 · 服务分布 · 活动时间线</span></h1>
+    <div class="head-right">
+      <span class="switch"><span class="track"></span>每 30 秒自动刷新</span>
+      <span class="stamp">更新于 10:42:15</span>
+      <span class="btn">⟳ 刷新</span>
+    </div>
+  </div>
+
+  <div class="view-bar">
+    <div class="view-tabs">
+      <span class="view-tab on">告警总览 <b>3</b></span>
+      <span class="view-tab">历史告警</span>
+    </div>
+    <span class="view-note"><i></i>通知通道正常 · 当前启用 4 条规则 · 邮件通知</span>
+  </div>
+
+  <!-- 第一行：趋势 + 当前构成 -->
+  <div class="row1">
+    <div class="card trend-card">
+      <div class="panel-head">
+        <div class="tt">近 24 小时告警态势</div>
+        <div class="legend">
+          <span><i class="c"></i>紧急 5 条</span>
+          <span><i class="w"></i>关注 11 条</span>
+        </div>
+      </div>
+      <div class="trend-wrap">
+        <svg id="trendSvg" viewBox="0 0 886 194" aria-label="近 24 小时告警趋势"></svg>
+      </div>
+    </div>
+
+    <div class="card compose-card">
+      <div class="panel-head">
+        <div class="tt">当前活动告警 <small>实时</small></div>
+        <div class="right">3 条</div>
+      </div>
+      <div class="compose-body">
+        <div class="donut-wrap">
+          <svg viewBox="0 0 160 160" aria-label="当前活动告警构成">
+            <circle cx="80" cy="80" r="56" fill="none" stroke="#eef1f5" stroke-width="16" />
+            <circle cx="80" cy="80" r="56" fill="none" stroke="#d92d20" stroke-width="16"
+                    stroke-dasharray="114.3 237.6" transform="rotate(-90 80 80)" />
+            <circle cx="80" cy="80" r="56" fill="none" stroke="#e8780b" stroke-width="16"
+                    stroke-dasharray="230.6 121.3" transform="rotate(32 80 80)" />
+            <text x="80" y="79" text-anchor="middle" font-family="Bahnschrift, Segoe UI, sans-serif" font-size="30" font-weight="700" fill="#0b162b">3</text>
+            <text x="80" y="98" text-anchor="middle" font-size="12" fill="#6b778c">条活动</text>
+          </svg>
+        </div>
+        <div class="compose-legend">
+          <div class="cl-row c"><i></i><span class="nm">紧急</span><b>1</b><small>条</small></div>
+          <div class="cl-row w"><i></i><span class="nm">关注</span><b>2</b><small>条</small></div>
+        </div>
+      </div>
+      <div class="status-block">
+        <div class="status-top"><span>处理状态</span><span>未确认 <b>2</b> · 处理中 <b>1</b></span></div>
+        <div class="status-bar">
+          <span class="todo" style="width:66.7%"></span>
+          <span class="doing" style="width:33.3%"></span>
+        </div>
+        <div class="status-labels">
+          <span class="todo"><i></i>未确认 2 条</span>
+          <span class="doing"><i></i>处理中 1 条</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第二行：服务分布 + 热力 + 恢复时长 -->
+  <div class="row2">
+    <div class="card">
+      <div class="panel-head">
+        <div class="tt">各服务告警分布</div>
+        <div class="legend">
+          <span><i class="c"></i>紧急</span>
+          <span><i class="w"></i>关注</span>
+        </div>
+      </div>
+      <div class="bars-body">
+        <div class="bars-axis">
+          <span class="name-space"></span>
+          <div class="ticks"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span></div>
+          <span class="count-space"></span>
+        </div>
+        <div class="bar-row">
+          <span class="nm">系统管理</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:100%"><span class="seg-c" style="width:25%"></span><span class="seg-w" style="width:75%"></span></div>
+          </div>
+          <span class="total">8</span>
+        </div>
+        <div class="bar-row">
+          <span class="nm">审批流程</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:50%"><span class="seg-c" style="width:25%"></span><span class="seg-w" style="width:75%"></span></div>
+          </div>
+          <span class="total">4</span>
+        </div>
+        <div class="bar-row">
+          <span class="nm">认证服务</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:25%"><span class="seg-c" style="width:50%"></span><span class="seg-w" style="width:50%"></span></div>
+          </div>
+          <span class="total">2</span>
+        </div>
+        <div class="bar-row">
+          <span class="nm">项目管理</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:25%"><span class="seg-c" style="width:50%"></span><span class="seg-w" style="width:50%"></span></div>
+          </div>
+          <span class="total">2</span>
+        </div>
+        <div class="bars-note"><span>近 24 小时 · 共 <b>16</b> 条</span><span>按服务汇总</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="panel-head">
+        <div class="tt">服务告警热力</div>
+        <div class="right">近 24 小时 · 每 2 小时</div>
+      </div>
+      <div class="heat-body">
+        <div class="heat-cols">
+          <span>12</span><span>14</span><span>16</span><span>18</span><span>20</span><span>22</span>
+          <span>00</span><span>02</span><span>04</span><span>06</span><span>08</span><span>10</span>
+        </div>
+        <div id="heatRows"></div>
+        <div class="heat-legend">
+          <em>告警条数</em>
+          <span class="l0"></span>0
+          <span class="l1"></span>1
+          <span class="l2"></span>2
+          <span class="l3"></span>3+
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="panel-head">
+        <div class="tt">近 7 天恢复时长</div>
+        <div class="right">今日已恢复 5 条</div>
+      </div>
+      <div class="recovery-wrap">
+        <svg id="recoverySvg" viewBox="0 0 303 196" aria-label="近 7 天平均恢复时长"></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第三行：活动告警时间线 -->
+  <div class="row3">
+    <div class="card timeline-card">
+      <div class="panel-head">
+        <div class="tt">活动告警时间线</div>
+        <div class="right">3 条活动 · 点击条目查看详情与处理</div>
+      </div>
+      <div class="tl-head">
+        <div>告警 / 当前值</div>
+        <div class="tl-axis">
+          <span class="tick first" style="left:0">10:30</span>
+          <span class="tick" style="left:41%">10:35</span>
+          <span class="tick" style="left:82%">10:40</span>
+          <span class="tick now" style="right:0">现在 10:42</span>
+        </div>
+        <div>状态 / 处理</div>
+      </div>
+      <div class="tl-body">
+        <div class="tl-lane">
+          <div class="tl-info">
+            <div class="tl-title"><span class="level crit"><i></i>紧急</span>系统管理 · 任务中心聚合</div>
+            <div class="tl-sub">队列水位过高 · 当前 100%（50 / 50）· 阈值 80%</div>
+          </div>
+          <div class="tl-track">
+            <i class="vline" style="left:41%"></i>
+            <i class="vline" style="left:82%"></i>
+            <div class="tl-bar crit" style="left:52.2%; width:47.8%"></div>
+          </div>
+          <div class="tl-state">
+            <span class="line"><i class="dot todo"></i>未确认 · 持续 6 分钟</span>
+            <a href="#">处理 →</a>
+          </div>
+        </div>
+
+        <div class="tl-lane">
+          <div class="tl-info">
+            <div class="tl-title"><span class="level warn"><i></i>关注</span>系统管理 · 任务中心聚合</div>
+            <div class="tl-sub">拒绝次数增长 · 累计 11,928 次（较上轮 +3,205）</div>
+          </div>
+          <div class="tl-track">
+            <i class="vline" style="left:41%"></i>
+            <i class="vline" style="left:82%"></i>
+            <div class="tl-bar warn" style="left:66%; width:34%"></div>
+          </div>
+          <div class="tl-state">
+            <span class="line"><i class="dot doing"></i><span class="doing-text">处理中 · 周滔</span> · 4 分钟</span>
+            <a href="#">查看 →</a>
+          </div>
+        </div>
+
+        <div class="tl-lane">
+          <div class="tl-info">
+            <div class="tl-title"><span class="level warn"><i></i>关注</span>审批流程 · 通知发送</div>
+            <div class="tl-sub">队列水位过高 · 当前 86%（172 / 200）· 阈值 80%</div>
+          </div>
+          <div class="tl-track">
+            <i class="vline" style="left:41%"></i>
+            <i class="vline" style="left:82%"></i>
+            <div class="tl-bar warn" style="left:79.5%; width:20.5%"></div>
+          </div>
+          <div class="tl-state">
+            <span class="line"><i class="dot todo"></i>未确认 · 持续 3 分钟</span>
+            <a href="#">处理 →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    const node = document.createElementNS(NS, tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => node.setAttribute(k, v));
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  /* 近 24 小时告警态势：堆叠面积图 */
+  (function renderTrend() {
+    const svg = document.getElementById('trendSvg');
+    const W = 886, H = 194, padL = 46, padR = 14, top = 28, bottom = 152;
+    const plotW = W - padL - padR;
+    const yMax = 4;
+    const y = (v) => bottom - (v / yMax) * (bottom - top);
+    const labels = ['12时','14时','16时','18时','20时','22时','00时','02时','04时','06时','08时','10时','现在'];
+    const warn = [0,1,0,1,1,0,0,1,2,0,2,1,2];
+    const crit = [0,0,0,1,0,1,0,0,1,0,1,0,1];
+    const n = labels.length;
+    const x = (i) => padL + (plotW * i) / (n - 1);
+
+    // 网格与 Y 轴
+    [0, 2, 4].forEach((tick) => {
+      svg.appendChild(el('line', { x1: padL - 4, x2: W - padR, y1: y(tick), y2: y(tick), stroke: '#e8ecf1', 'stroke-width': 1 }));
+      svg.appendChild(el('text', { x: padL - 12, y: y(tick) + 4, 'text-anchor': 'end', 'font-family': 'Bahnschrift, Segoe UI, sans-serif', 'font-size': 12, fill: '#6b778c' }, String(tick)));
+    });
+
+    // 关注面积
+    let warnPath = 'M ' + x(0) + ' ' + bottom;
+    warn.forEach((v, i) => { warnPath += ' L ' + x(i) + ' ' + y(v); });
+    warnPath += ' L ' + x(n - 1) + ' ' + bottom + ' Z';
+    svg.appendChild(el('path', { d: warnPath, fill: '#ffe7c2', stroke: 'none' }));
+
+    // 紧急面积（叠在关注之上）
+    const topPts = warn.map((v, i) => [x(i), y(v + crit[i])]);
+    const warnPts = warn.map((v, i) => [x(i), y(v)]);
+    let critPath = 'M ' + warnPts[0][0] + ' ' + warnPts[0][1];
+    topPts.forEach((p) => { critPath += ' L ' + p[0] + ' ' + p[1]; });
+    warnPts.slice().reverse().forEach((p) => { critPath += ' L ' + p[0] + ' ' + p[1]; });
+    critPath += ' Z';
+    svg.appendChild(el('path', { d: critPath, fill: '#f8c9c2', stroke: 'none' }));
+
+    // 两条边界线
+    const warnLine = warnPts.map((p, i) => (i === 0 ? 'M ' : 'L ') + p[0] + ' ' + p[1]).join(' ');
+    const critLine = topPts.map((p, i) => (i === 0 ? 'M ' : 'L ') + p[0] + ' ' + p[1]).join(' ');
+    svg.appendChild(el('path', { d: warnLine, fill: 'none', stroke: '#e8780b', 'stroke-width': 2.2 }));
+    svg.appendChild(el('path', { d: critLine, fill: 'none', stroke: '#d92d20', 'stroke-width': 2.2 }));
+
+    // 数据点
+    warn.forEach((v, i) => {
+      if (v > 0) svg.appendChild(el('circle', { cx: x(i), cy: y(v), r: 3, fill: '#e8780b', stroke: '#fff', 'stroke-width': 1.5 }));
+    });
+    crit.forEach((v, i) => {
+      if (v > 0) svg.appendChild(el('circle', { cx: x(i), cy: y(warn[i] + v), r: 3, fill: '#d92d20', stroke: '#fff', 'stroke-width': 1.5 }));
+    });
+    // 最新点强调
+    const lastX = x(n - 1), lastY = y(warn[n - 1] + crit[n - 1]);
+    svg.appendChild(el('circle', { cx: lastX, cy: lastY, r: 4.5, fill: '#d92d20', stroke: '#fff', 'stroke-width': 2 }));
+    svg.appendChild(el('text', { x: lastX - 4, y: lastY - 11, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 600, fill: '#2c3a4f' }, '当前 3 条活动'));
+
+    // X 轴
+    labels.forEach((label, i) => {
+      svg.appendChild(el('text', { x: x(i), y: bottom + 23, 'text-anchor': 'middle', 'font-size': 12, fill: i === n - 1 ? '#155ee8' : '#6b778c' }, label));
+    });
+  })();
+
+  /* 热力图 */
+  (function renderHeatmap() {
+    const rows = [
+      { name: '系统管理', data: [0,1,0,1,1,0,0,1,2,0,1,1] },
+      { name: '审批流程', data: [0,0,0,0,0,1,0,0,1,0,1,1] },
+      { name: '认证服务', data: [0,0,0,0,0,0,0,0,0,0,1,1] },
+      { name: '项目管理', data: [0,0,0,0,0,0,0,1,0,0,0,1] },
+    ];
+    const box = document.getElementById('heatRows');
+    rows.forEach((row) => {
+      const r = document.createElement('div');
+      r.className = 'heat-row';
+      const name = document.createElement('span');
+      name.className = 'nm';
+      name.textContent = row.name;
+      const cells = document.createElement('div');
+      cells.className = 'heat-cells';
+      row.data.forEach((v) => {
+        const c = document.createElement('span');
+        c.className = 'heat-cell' + (v > 0 ? ' l' + Math.min(v, 3) : '');
+        c.textContent = v > 0 ? String(v) : '';
+        cells.appendChild(c);
+      });
+      r.appendChild(name);
+      r.appendChild(cells);
+      box.appendChild(r);
+    });
+  })();
+
+  /* 近 7 天恢复时长：折线面积图 */
+  (function renderRecovery() {
+    const svg = document.getElementById('recoverySvg');
+    const W = 303, H = 196, padL = 32, padR = 12, top = 22, bottom = 160;
+    const plotW = W - padL - padR;
+    const yMax = 16;
+    const y = (v) => bottom - (v / yMax) * (bottom - top);
+    const labels = ['19','20','21','22','23','24','25'];
+    const values = [14,12,15,11,10,9,8];
+    const n = labels.length;
+    const x = (i) => padL + (plotW * i) / (n - 1);
+
+    [0, 8, 16].forEach((tick) => {
+      svg.appendChild(el('line', { x1: padL - 4, x2: W - padR, y1: y(tick), y2: y(tick), stroke: '#e8ecf1', 'stroke-width': 1 }));
+      svg.appendChild(el('text', { x: padL - 8, y: y(tick) + 4, 'text-anchor': 'end', 'font-family': 'Bahnschrift, Segoe UI, sans-serif', 'font-size': 12, fill: '#6b778c' }, String(tick)));
+    });
+
+    const pts = values.map((v, i) => [x(i), y(v)]);
+    let area = 'M ' + x(0) + ' ' + bottom;
+    pts.forEach((p) => { area += ' L ' + p[0] + ' ' + p[1]; });
+    area += ' L ' + x(n - 1) + ' ' + bottom + ' Z';
+    svg.appendChild(el('path', { d: area, fill: 'rgba(31,111,255,.08)', stroke: 'none' }));
+    svg.appendChild(el('path', { d: pts.map((p, i) => (i === 0 ? 'M ' : 'L ') + p[0] + ' ' + p[1]).join(' '), fill: 'none', stroke: '#1f6fff', 'stroke-width': 2.4 }));
+    pts.forEach((p, i) => {
+      if (i === n - 1) svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: 4.5, fill: '#1f6fff', stroke: '#fff', 'stroke-width': 2 }));
+      else svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: 3, fill: '#1f6fff', stroke: '#fff', 'stroke-width': 1.5 }));
+    });
+    svg.appendChild(el('text', { x: pts[n - 1][0] - 2, y: pts[n - 1][1] - 11, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 600, fill: '#172236' }, '8 分钟'));
+    labels.forEach((label, i) => {
+      svg.appendChild(el('text', { x: x(i), y: bottom + 23, 'text-anchor': 'middle', 'font-family': 'Bahnschrift, Segoe UI, sans-serif', 'font-size': 12, fill: i === n - 1 ? '#155ee8' : '#6b778c' }, label));
+    });
+  })();
+})();
+</script>
+</body>
+</html>

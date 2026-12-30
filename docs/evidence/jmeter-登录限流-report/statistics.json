@@ -1,0 +1,34 @@
+{
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 1000,
+    "errorCount" : 10,
+    "errorPct" : 1.0,
+    "meanResTime" : 64.33799999999998,
+    "medianResTime" : 47.0,
+    "minResTime" : 9.0,
+    "maxResTime" : 378.0,
+    "pct1ResTime" : 148.69999999999925,
+    "pct2ResTime" : 222.0,
+    "pct3ResTime" : 294.9000000000001,
+    "throughput" : 18.553908380800415,
+    "receivedKBytesPerSec" : 4.946138583780173,
+    "sentKBytesPerSec" : 4.02242935599384
+  },
+  "登录接口(错误密码)" : {
+    "transaction" : "登录接口(错误密码)",
+    "sampleCount" : 1000,
+    "errorCount" : 10,
+    "errorPct" : 1.0,
+    "meanResTime" : 64.33799999999998,
+    "medianResTime" : 47.0,
+    "minResTime" : 9.0,
+    "maxResTime" : 378.0,
+    "pct1ResTime" : 148.69999999999925,
+    "pct2ResTime" : 222.0,
+    "pct3ResTime" : 294.9000000000001,
+    "throughput" : 18.553908380800415,
+    "receivedKBytesPerSec" : 4.946138583780173,
+    "sentKBytesPerSec" : 4.02242935599384
+  }
+}

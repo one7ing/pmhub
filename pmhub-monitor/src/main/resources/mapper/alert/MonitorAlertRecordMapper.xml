@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.monitor.alert.mapper.MonitorAlertRecordMapper">
+
+    <sql id="Base_Column_List">
+        id, alert_key, active_key, level, trigger_level, source_type, metric_code, metric_name,
+        service_name, service_label, instance_key, pool_bean_name, pool_business_name,
+        target_name, current_value, threshold_value, message, advice,
+        status, handle_status, handler_id, handler_name, handled_at,
+        triggered_at, last_seen_at, recovered_at, duration_seconds, created_at, updated_at
+    </sql>
+
+    <select id="selectByActiveKey"
+            resultType="com.laigeoffer.pmhub.monitor.alert.domain.MonitorAlertRecord">
+        select <include refid="Base_Column_List"/>
+          from mon_alert_record
+         where active_key = #{activeKey}
+         limit 1
+    </select>
+
+    <select id="selectActiveList"
+            resultType="com.laigeoffer.pmhub.monitor.alert.domain.MonitorAlertRecord">
+        select <include refid="Base_Column_List"/>
+          from mon_alert_record
+         where status = 'ACTIVE'
+         order by case when level = 'URGENT' then 0 else 1 end,
+                  triggered_at desc,
+                  id desc
+    </select>
+
+    <select id="selectActiveSummary" resultType="java.util.LinkedHashMap">
+        select count(*) as total,
+               coalesce(sum(case when level = 'URGENT' then 1 else 0 end), 0) as urgent,
+               coalesce(sum(case when level = 'ATTENTION' then 1 else 0 end), 0) as attention,
+               coalesce(sum(case when handle_status = 'UNACKNOWLEDGED' then 1 else 0 end), 0) as unacknowledged,
+               coalesce(sum(case when handle_status = 'PROCESSING' then 1 else 0 end), 0) as processing
+          from mon_alert_record
+         where status = 'ACTIVE'
+    </select>
+
+    <!-- 24 小时窗口按 2 小时桶统计新增告警，桶下标从窗口起点开始计算 -->
+    <select id="selectTrendBuckets" resultType="java.util.LinkedHashMap">
+        select floor(timestampdiff(second, #{startTime}, triggered_at) / 7200) as bucketIndex,
+               trigger_level as triggerLevel,
+               count(*) as total
+          from mon_alert_record
+         where triggered_at &gt;= #{startTime}
+           and triggered_at &lt;= #{endTime}
+         group by floor(timestampdiff(second, #{startTime}, triggered_at) / 7200),
+                  trigger_level
+    </select>
+
+    <select id="selectServiceDistribution" resultType="java.util.LinkedHashMap">
+        select service_name as serviceName,
+               max(service_label) as serviceLabel,
+               coalesce(sum(case when trigger_level = 'URGENT' then 1 else 0 end), 0) as urgent,
+               coalesce(sum(case when trigger_level = 'ATTENTION' then 1 else 0 end), 0) as attention,
+               count(*) as total
+          from mon_alert_record
+         where triggered_at &gt;= #{startTime}
+           and triggered_at &lt;= #{endTime}
+         group by service_name
+         order by total desc, service_name asc
+    </select>
+
+    <select id="selectServiceHeatmap" resultType="java.util.LinkedHashMap">
+        select service_name as serviceName,
+               max(service_label) as serviceLabel,
+               floor(timestampdiff(second, #{startTime}, triggered_at) / 7200) as bucketIndex,
+               count(*) as total
+          from mon_alert_record
+         where triggered_at &gt;= #{startTime}
+           and triggered_at &lt;= #{endTime}
+         group by service_name, floor(timestampdiff(second, #{startTime}, triggered_at) / 7200)
+         order by total desc, service_name asc
+    </select>
+
+    <select id="selectRecoveryByDay" resultType="java.util.LinkedHashMap">
+        select date_format(recovered_at, '%Y-%m-%d') as recoverDate,
+               count(*) as recoveredCount,
+               round(avg(duration_seconds), 1) as avgDurationSeconds
+          from mon_alert_record
+         where status = 'RECOVERED'
+           and recovered_at is not null
+           and recovered_at &gt;= #{startTime}
+         group by date_format(recovered_at, '%Y-%m-%d')
+    </select>
+
+    <select id="selectRecoveredIdsBefore" resultType="java.lang.Long">
+        select id
+          from mon_alert_record
+         where status = 'RECOVERED'
+           and recovered_at is not null
+           and recovered_at &lt; #{before}
+         order by id asc
+         limit #{limit}
+    </select>
+
+    <sql id="History_Where">
+        where triggered_at &gt;= #{startTime}
+          and triggered_at &lt;= #{endTime}
+        <if test="level != null and level != ''">
+            and level = #{level}
+        </if>
+        <if test="serviceName != null and serviceName != ''">
+            and service_name = #{serviceName}
+        </if>
+        <if test="handleStatus != null and handleStatus != ''">
+            and handle_status = #{handleStatus}
+        </if>
+    </sql>
+
+    <select id="countHistory" resultType="long">
+        select count(*)
+          from mon_alert_record
+        <include refid="History_Where"/>
+    </select>
+
+    <select id="selectHistoryPage"
+            resultType="com.laigeoffer.pmhub.monitor.alert.domain.MonitorAlertRecord">
+        select <include refid="Base_Column_List"/>
+          from mon_alert_record
+        <include refid="History_Where"/>
+         order by triggered_at desc, id desc
+         limit #{offset}, #{limit}
+    </select>
+
+    <update id="markProcessing">
+        update mon_alert_record
+           set handle_status = 'PROCESSING',
+               handler_id = #{handlerId},
+               handler_name = #{handlerName},
+               handled_at = #{handledAt},
+               updated_at = #{handledAt}
+         where id = #{id}
+           and status = 'ACTIVE'
+           and handle_status = 'UNACKNOWLEDGED'
+    </update>
+
+    <update id="markRecovered">
+        update mon_alert_record
+           set status = 'RECOVERED',
+               handle_status = 'RECOVERED',
+               active_key = null,
+               recovered_at = #{recoveredAt},
+               duration_seconds = #{durationSeconds},
+               updated_at = #{updatedAt}
+         where id = #{id}
+           and status = 'ACTIVE'
+    </update>
+</mapper>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.project.mapper.ProjectExpenseMapper">
+
+    <!--
+      汇总走 SQL 的 SUM，不在内存里加。
+      decimal 求和是精确的，拿回来直接就是两位小数，不用再 setScale。
+    -->
+    <select id="sumByProject" resultType="java.math.BigDecimal">
+        select coalesce(sum(amount), 0)
+        from pmhub_project_expense
+        where project_id = #{projectId}
+          and deleted = 0
+    </select>
+
+    <select id="sumGroupByItem" resultType="com.laigeoffer.pmhub.project.domain.vo.budget.ExpenseItemSumVO">
+        select item_code as itemCode,
+               sum(amount) as amount
+        from pmhub_project_expense
+        where project_id = #{projectId}
+          and deleted = 0
+        group by item_code
+    </select>
+
+    <!--
+      for update 锁住项目行，让同一项目的支出登记串行。
+      不锁的话「读剩余 → 判断 → 插入」三步之间有窗口，并发下会超支。
+      锁粒度是单个项目，不同项目之间不互相阻塞。
+    -->
+    <select id="selectBudgetForUpdate" resultType="java.math.BigDecimal">
+        select budget
+        from pmhub_project
+        where id = #{projectId}
+          and deleted = 0
+            for update
+    </select>
+
+</mapper>

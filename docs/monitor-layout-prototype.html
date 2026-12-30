@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>监控中心 · 布局原型</title>
+<style>
+  :root {
+    --brand-50:#ecf5ff; --brand-100:#d9ecff; --brand-500:#409eff; --brand-600:#337ecc;
+    --ink-1:#303133; --ink-2:#606266; --ink-3:#606266; --ink-4:#909399; --ink-5:#c0c4cc;
+    --line-1:#dcdfe6; --line-2:#e4e7ed; --line-3:#ebeef5;
+    --success:#67c23a; --warning:#e6a23c; --danger:#f56c6c; --info:#909399;
+    --bg-page:#f2f3f5; --bg-card:#ffffff; --bg-hover:#f5f7fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg-page); color: var(--ink-1); font-size: 14px; line-height: 1.5;
+  }
+  .page { max-width: 1280px; margin: 0 auto; padding: 20px 24px 64px; }
+
+  /* ===== 页头 ===== */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .page-header h1 { font-size: 20px; font-weight: 600; }
+  .page-header .desc { margin-top: 4px; color: var(--ink-4); font-size: 13px; }
+  .header-actions { display: flex; align-items: center; gap: 12px; }
+  .switch { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13px; }
+  .switch input { accent-color: var(--brand-500); }
+  .btn {
+    border: 1px solid var(--line-1); background: #fff; color: var(--ink-2); border-radius: 6px;
+    padding: 6px 14px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--brand-500); color: var(--brand-500); }
+  .btn.primary { background: var(--brand-500); border-color: var(--brand-500); color: #fff; }
+  .btn.primary:hover { background: var(--brand-600); color: #fff; }
+  .last-updated { color: var(--ink-4); font-size: 12px; }
+
+  /* ===== 区块标题 ===== */
+  .section { margin-top: 28px; }
+  .section-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .section-sub { color: var(--ink-4); font-size: 12px; font-weight: 400; margin-left: 8px; }
+
+  /* ===== 实例卡片网格 ===== */
+  .instance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .instance-card {
+    background: var(--bg-card); border: 1px solid var(--line-2); border-radius: 10px; padding: 16px;
+    cursor: pointer; transition: border-color .15s, box-shadow .15s;
+  }
+  .instance-card:hover { border-color: var(--brand-300, #79bbff); box-shadow: 0 2px 8px rgba(64,158,255,.12); }
+  .instance-top { display: flex; align-items: center; justify-content: space-between; }
+  .instance-name { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot.up { background: var(--success); }
+  .dot.down { background: var(--danger); }
+  .dot.unknown { background: var(--info); }
+  .instance-meta { color: var(--ink-4); font-size: 12px; }
+  .instance-rows { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .metric-line { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-2); }
+  .metric-line .val { color: var(--ink-1); font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; background: var(--line-3); border-radius: 3px; overflow: hidden; flex: 1; margin: 0 10px; }
+  .bar > span { display: block; height: 100%; border-radius: 3px; background: var(--brand-500); }
+  .bar > span.warn { background: var(--warning); }
+  .bar > span.danger { background: var(--danger); }
+  .footer-line { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-3); display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-4); }
+  .footer-line .ok { color: var(--success); }
+  .footer-line .bad { color: var(--danger); }
+
+  /* ===== 业务卡片网格 ===== */
+  .biz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .biz-card {
+    background: var(--bg-card); border: 1px solid var(--line-2); border-radius: 10px; padding: 16px;
+    cursor: pointer; transition: border-color .15s, box-shadow .15s; position: relative;
+  }
+  .biz-card:hover { border-color: var(--brand-300, #79bbff); box-shadow: 0 2px 8px rgba(64,158,255,.12); }
+  .biz-card.warn { border-left: 3px solid var(--warning); }
+  .biz-card.danger { border-left: 3px solid var(--danger); }
+  .biz-card.ok { border-left: 3px solid var(--success); }
+  .biz-head { display: flex; align-items: center; justify-content: space-between; }
+  .biz-title { color: var(--ink-2); font-size: 13px; }
+  .biz-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+  .badge-ok { background: #f0f9eb; color: var(--success); }
+  .badge-warn { background: #fdf6ec; color: var(--warning); }
+  .badge-danger { background: #fef0f0; color: var(--danger); }
+  .badge-unknown { background: #f4f4f5; color: var(--info); }
+  .biz-main { margin-top: 8px; display: flex; align-items: baseline; gap: 6px; }
+  .biz-num { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .biz-unit { color: var(--ink-4); font-size: 12px; }
+  .biz-sub { margin-top: 6px; color: var(--ink-3); font-size: 12px; }
+  .biz-sub .hl-danger { color: var(--danger); }
+  .biz-oldest { margin-top: 4px; color: var(--ink-4); font-size: 12px; }
+  .mini-trend { margin-top: 10px; display: flex; align-items: flex-end; gap: 5px; height: 32px; }
+  .mini-trend .col { flex: 1; background: var(--brand-100); border-radius: 2px 2px 0 0; min-height: 3px; }
+  .mini-trend .col.hot { background: var(--danger); }
+
+  /* ===== 抽屉 ===== */
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 20; }
+  .mask.show { display: block; }
+  .drawer {
+    position: fixed; top: 0; right: 0; height: 100%; width: 720px; max-width: 92vw; background: #fff;
+    z-index: 30; transform: translateX(100%); transition: transform .22s ease; display: flex; flex-direction: column;
+    box-shadow: -4px 0 16px rgba(0,0,0,.08);
+  }
+  .drawer.show { transform: translateX(0); }
+  .drawer-header { padding: 18px 20px; border-bottom: 1px solid var(--line-2); display: flex; align-items: center; justify-content: space-between; }
+  .drawer-header h2 { font-size: 16px; font-weight: 600; }
+  .drawer-header .sub { color: var(--ink-4); font-size: 12px; margin-top: 2px; }
+  .drawer-close { border: none; background: none; font-size: 20px; cursor: pointer; color: var(--ink-4); }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line-2); padding: 0 20px; flex-wrap: wrap; }
+  .tab { padding: 10px 12px; font-size: 13px; color: var(--ink-2); cursor: pointer; border-bottom: 2px solid transparent; }
+  .tab.active { color: var(--brand-500); border-bottom-color: var(--brand-500); font-weight: 500; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ===== 表格 / 描述 ===== */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { text-align: left; color: var(--ink-4); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line-2); }
+  .data-table td { padding: 10px; border-bottom: 1px solid var(--line-3); color: var(--ink-2); }
+  .data-table td .mono { font-variant-numeric: tabular-nums; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 2px 8px; border-radius: 4px; }
+  .tag.success { background: #f0f9eb; color: var(--success); }
+  .tag.danger { background: #fef0f0; color: var(--danger); }
+  .tag.warning { background: #fdf6ec; color: var(--warning); }
+  .tag.info { background: #f4f4f5; color: var(--info); }
+  .desc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 20px; }
+  .desc-item { display: flex; justify-content: space-between; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--line-3); }
+  .desc-item .k { color: var(--ink-4); }
+  .desc-item .v { color: var(--ink-1); font-variant-numeric: tabular-nums; }
+  .log-area { background: #1e1e1e; color: #d4d4d4; border-radius: 8px; padding: 14px; font-family: Consolas, monospace; font-size: 12px; line-height: 1.8; height: 280px; overflow-y: auto; }
+  .log-area .warn { color: #e6a23c; }
+  .log-area .err { color: #f56c6c; }
+  .link { color: var(--brand-500); cursor: pointer; font-size: 12px; }
+  .note { margin-top: 16px; padding: 12px 14px; background: var(--brand-50); border-radius: 8px; color: var(--ink-3); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===== 页头 ===== -->
+  <div class="page-header">
+    <div>
+      <h1>监控中心</h1>
+      <div class="desc">服务运行状态与业务积压一览，异常项标红；数据来自 monitor 聚合接口，示例数据仅用于布局示意</div>
+    </div>
+    <div class="header-actions">
+      <label class="switch"><input type="checkbox" checked /> 自动刷新 · 30s</label>
+      <button class="btn" onclick="toast('已刷新')">↻ 刷新</button>
+      <span class="last-updated">最后更新 12:03:26</span>
+    </div>
+  </div>
+
+  <!-- ===== 区块一：服务实例 ===== -->
+  <div class="section">
+    <div class="section-title">服务实例<span class="section-sub">点击卡片查看实例下钻详情</span></div>
+    <div class="instance-grid" id="instanceGrid"></div>
+  </div>
+
+  <!-- ===== 区块二：业务健康度 ===== -->
+  <div class="section">
+    <div class="section-title">业务健康度<span class="section-sub">仅展示积压 / 失败 / 卡住 / 安全风险，不含业务大盘统计</span></div>
+    <div class="biz-grid" id="bizGrid"></div>
+  </div>
+
+  <div class="note">
+    布局对应开发文档 §6：上块为服务实例卡片网格，下块为七组业务卡片；实例卡片打开「实例下钻抽屉」（8 个页签），业务卡片打开「业务明细抽屉」（表格 + 跳转业务页入口）。
+  </div>
+</div>
+
+<!-- ===== 遮罩 ===== -->
+<div class="mask" id="mask" onclick="closeDrawers()"></div>
+
+<!-- ===== 实例下钻抽屉 ===== -->
+<div class="drawer" id="instanceDrawer">
+  <div class="drawer-header">
+    <div>
+      <h2 id="instDrawerTitle">pmhub-project</h2>
+      <div class="sub" id="instDrawerSub">127.0.0.1:6806 · UP</div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawers()">×</button>
+  </div>
+  <div class="tabs" id="instTabs">
+    <div class="tab active" data-pane="overview">概览</div>
+    <div class="tab" data-pane="jvm">JVM 与线程</div>
+    <div class="tab" data-pane="pool">连接池</div>
+    <div class="tab" data-pane="http">HTTP 接口</div>
+    <div class="tab" data-pane="thread">线程栈</div>
+    <div class="tab" data-pane="logger">日志级别</div>
+    <div class="tab" data-pane="logfile">实时日志</div>
+    <div class="tab" data-pane="tasks">定时任务</div>
+  </div>
+  <div class="drawer-body">
+    <!-- 概览 -->
+    <div class="tab-pane active" id="pane-overview">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="k">运行时长</span><span class="v">2 小时 5 分</span></div>
+        <div class="desc-item"><span class="k">启动时间</span><span class="v">09:58:12</span></div>
+        <div class="desc-item"><span class="k">应用版本</span><span class="v">1.0.0</span></div>
+        <div class="desc-item"><span class="k">实例地址</span><span class="v">127.0.0.1:6806</span></div>
+      </div>
+      <table class="data-table" style="margin-top:16px">
+        <thead><tr><th>健康组件</th><th>状态</th><th>详情</th></tr></thead>
+        <tbody>
+          <tr><td>db</td><td><span class="tag success">UP</span></td><td class="mono">HikariCP · 连接 8/20</td></tr>
+          <tr><td>redis</td><td><span class="tag success">UP</span></td><td class="mono">127.0.0.1:6379</td></tr>
+          <tr><td>diskSpace</td><td><span class="tag success">UP</span></td><td class="mono">可用 86.2 GB / 共 240 GB</td></tr>
+          <tr><td>ping</td><td><span class="tag success">UP</span></td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- JVM 与线程 -->
+    <div class="tab-pane" id="pane-jvm">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="k">堆已用 / 最大</span><span class="v">312 MB / 614 MB</span></div>
+        <div class="desc-item"><span class="k">堆占用率</span><span class="v">50.8%</span></div>
+        <div class="desc-item"><span class="k">非堆已用</span><span class="v">186 MB</span></div>
+        <div class="desc-item"><span class="k">GC 次数 / 暂停</span><span class="v">12 次 / 1.8s</span></div>
+        <div class="desc-item"><span class="k">活跃线程 / 守护</span><span class="v">48 / 31</span></div>
+        <div class="desc-item"><span class="k">线程峰值</span><span class="v">52</span></div>
+        <div class="desc-item"><span class="k">已加载类</span><span class="v">12,840</span></div>
+        <div class="desc-item"><span class="k">进程 CPU / 系统 CPU</span><span class="v">22% / 31%</span></div>
+        <div class="desc-item"><span class="k">系统负载</span><span class="v">0.86</span></div>
+      </div>
+    </div>
+
+    <!-- 连接池 -->
+    <div class="tab-pane" id="pane-pool">
+      <table class="data-table">
+        <thead><tr><th>指标</th><th>数值</th></tr></thead>
+        <tbody>
+          <tr><td>活跃连接</td><td class="mono">8</td></tr>
+          <tr><td>空闲连接</td><td class="mono">10</td></tr>
+          <tr><td>等待连接</td><td class="mono">0</td></tr>
+          <tr><td>最大连接</td><td class="mono">20</td></tr>
+          <tr><td>获取连接超时次数</td><td class="mono">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- HTTP 接口 -->
+    <div class="tab-pane" id="pane-http">
+      <div class="desc-grid">
+        <div class="desc-item"><span class="k">请求总量</span><span class="v">3,214</span></div>
+        <div class="desc-item"><span class="k">平均耗时</span><span class="v">86 ms</span></div>
+        <div class="desc-item"><span class="k">错误率 (4xx/5xx)</span><span class="v">0.4%</span></div>
+      </div>
+      <table class="data-table" style="margin-top:16px">
+        <thead><tr><th>慢接口 TOP</th><th>调用次数</th><th>平均耗时</th><th>错误数</th></tr></thead>
+        <tbody>
+          <tr><td>/project/list</td><td class="mono">412</td><td class="mono">210 ms</td><td class="mono">1</td></tr>
+          <tr><td>/project/task/list</td><td class="mono">386</td><td class="mono">168 ms</td><td class="mono">0</td></tr>
+          <tr><td>/project/ledger/stats</td><td class="mono">96</td><td class="mono">142 ms</td><td class="mono">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 线程栈 -->
+    <div class="tab-pane" id="pane-thread">
+      <table class="data-table">
+        <thead><tr><th>线程名</th><th>状态</th><th>守护</th></tr></thead>
+        <tbody>
+          <tr><td>http-nio-6806-exec-3</td><td><span class="tag success">RUNNABLE</span></td><td>否</td></tr>
+          <tr><td>redis-maintenance</td><td><span class="tag info">TIMED_WAITING</span></td><td>是</td></tr>
+          <tr><td>hikari-housekeeper</td><td><span class="tag info">TIMED_WAITING</span></td><td>是</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 日志级别 -->
+    <div class="tab-pane" id="pane-logger">
+      <table class="data-table">
+        <thead><tr><th>Logger</th><th>级别</th></tr></thead>
+        <tbody>
+          <tr><td>com.laigeoffer.pmhub</td><td><select><option>INFO</option><option selected>INFO</option><option>DEBUG</option><option>WARN</option><option>ERROR</option></select></td></tr>
+          <tr><td>org.springframework</td><td><select><option>WARN</option><option selected>WARN</option><option>INFO</option><option>DEBUG</option></select></td></tr>
+          <tr><td>com.laigeoffer.pmhub.project.mapper</td><td><select><option>DEBUG</option><option selected>INFO</option><option>WARN</option></select></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 实时日志 -->
+    <div class="tab-pane" id="pane-logfile">
+      <div class="log-area">
+        <div>12:03:21.108  INFO  c.l.p.project.controller.ProjectController  - 查询项目列表 pageNum=1</div>
+        <div>12:03:22.447  <span class="warn">WARN  c.l.p.project.job.TaskNotifyJob</span>  - 2 条任务即将到期</div>
+        <div>12:03:24.902  INFO  c.l.p.w.notify.NotifyOutboxJob  - 待发通知 5 条</div>
+        <div>12:03:26.015  <span class="err">ERROR c.l.p.w.apply.ProjectSyncService</span>  - 立项重试失败 applyNo=SB20261210003，原因：项目服务超时</div>
+      </div>
+    </div>
+
+    <!-- 定时任务 -->
+    <div class="tab-pane" id="pane-tasks">
+      <table class="data-table">
+        <thead><tr><th>任务</th><th>调度</th><th>上次执行</th></tr></thead>
+        <tbody>
+          <tr><td>TaskNotifyJob</td><td class="mono">0 0 * * * ?</td><td class="mono">12:00:00</td></tr>
+          <tr><td>NotifyOutboxJob</td><td class="mono">0/30 * * * * ?</td><td class="mono">12:03:00</td></tr>
+          <tr><td>ChangeEffectJob</td><td class="mono">0 0/5 * * * ?</td><td class="mono">12:00:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 业务明细抽屉 ===== -->
+<div class="drawer" id="bizDrawer">
+  <div class="drawer-header">
+    <div>
+      <h2 id="bizDrawerTitle">审批积压</h2>
+      <div class="sub" id="bizDrawerSub">全局待审节点明细</div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawers()">×</button>
+  </div>
+  <div class="drawer-body" id="bizDrawerBody"></div>
+</div>
+
+<script>
+  // ===== 示例数据 =====
+  const instances = [
+    { key:'gateway', name:'pmhub-gateway', status:'up', instances:1, uptime:'2h 13m', heap:38, cpu:'12%', pool:'—', error:'0%', errorBad:false },
+    { key:'auth', name:'pmhub-auth', status:'up', instances:1, uptime:'2h 10m', heap:31, cpu:'8%', pool:'2/20', error:'0.2%', errorBad:false },
+    { key:'system', name:'pmhub-system', status:'up', instances:1, uptime:'2h 09m', heap:45, cpu:'15%', pool:'5/20', error:'0%', errorBad:false },
+    { key:'project', name:'pmhub-project', status:'up', instances:1, uptime:'2h 05m', heap:52, cpu:'22%', pool:'8/20', error:'0.4%', errorBad:false },
+    { key:'workflow', name:'pmhub-workflow', status:'up', instances:1, uptime:'2h 05m', heap:41, cpu:'11%', pool:'4/20', error:'0%', errorBad:false },
+    { key:'monitor', name:'pmhub-monitor', status:'up', instances:1, uptime:'2h 05m', heap:28, cpu:'5%', pool:'—', error:'0%', errorBad:false },
+  ];
+
+  const bizCards = [
+    { id:'approval', title:'审批积压', level:'warn', badge:'警告', num:12, unit:'条',
+      sub:'待审节点全局总数', oldest:'最老停留 3.2 小时', trend:null,
+      subTitle:'全局待审节点明细', link:'/apply?tab=todo',
+      cols:['申报单号','项目名称','当前节点','审批人','到达时间','停留时长'],
+      rows:[
+        ['SB20261210009','区域教材数字化共建',' Counselor 初审','周雨薇','11:40','3.2 小时'],
+        ['SB20261210007','跨模态检索评测集搭建','负责人复核','王嘉禾','10:15','4.8 小时'],
+        ['SB20261210004','出版资源库二期','学院审核','张主管','09:32','6.5 小时'],
+      ] },
+    { id:'project-sync', title:'立项补偿', level:'danger', badge:'异常', num:2, unit:'单',
+      sub:'重试中 2 · <span class="hl-danger">耗尽待人工 1</span>', oldest:'最老失败单停留 1.5 小时', trend:null,
+      subTitle:'审批通过但落库失败的申报单', link:'/apply/project-sync',
+      cols:['申报单号','项目名称','负责人','重试次数','失败原因','审批通过时间'],
+      rows:[
+        ['SB20261210003','智能选题助手原型','李想','8 次','项目服务超时，自动重试已放弃','10:48'],
+        ['SB20261210011','数字素养课程包','陈默','3 次','项目服务连接超时','11:52'],
+      ] },
+    { id:'outbox', title:'通知积压', level:'warn', badge:'警告', num:5, unit:'条',
+      sub:'邮件 2 · 企微 3 · 日志 0；失败待人工 1', oldest:'最老待发 18 分钟', trend:null,
+      subTitle:'通知发件箱积压明细', link:'/apply/outbox',
+      cols:['渠道','业务类型','收件人','状态','重试','失败原因'],
+      rows:[
+        ['企微','待办提醒','周雨薇','<span class="tag warning">待发送</span>','1','—'],
+        ['邮件','通过通知','王嘉禾','<span class="tag warning">待发送</span>','0','—'],
+        ['企微','驳回通知','李想','<span class="tag danger">失败待处理</span>','3','企微接口限流'],
+      ] },
+    { id:'change-effect', title:'变更生效', level:'ok', badge:'正常', num:0, unit:'单',
+      sub:'待生效 0 · 生效失败 0', oldest:'无滞留变更单', trend:null,
+      subTitle:'变更单生效缺口明细', link:'/changes',
+      cols:['变更单号','项目名称','变更类型','审批状态','生效状态'],
+      rows:[] },
+    { id:'login', title:'登录安全', level:'warn', badge:'警告', num:3, unit:'次',
+      sub:'今日失败 3 · 锁定 1 · 在线 24', oldest:'近 7 天失败趋势', trend:[1,0,2,1,0,3,3],
+      subTitle:'登录与安全统计', link:'/system/settings?tab=loginlog',
+      cols:['账号','结果','IP','失败原因','时间'],
+      rows:[
+        ['guest_01','<span class="tag danger">失败</span>','10.0.8.21','密码错误','11:58'],
+        ['guest_02','<span class="tag danger">失败</span>','10.0.8.22','密码错误','11:59'],
+        ['guest_03','<span class="tag warning">已锁定</span>','10.0.8.21','连续输错 5 次','12:00'],
+      ] },
+    { id:'operlog', title:'操作异常', level:'ok', badge:'正常', num:2, unit:'次',
+      sub:'今日失败操作 2 · 今日操作 186', oldest:'近 7 天失败趋势平稳', trend:[0,1,0,2,1,0,2],
+      subTitle:'操作日志异常明细', link:'/system/settings?tab=operlog',
+      cols:['操作人','模块','接口','结果','错误信息','时间'],
+      rows:[
+        ['admin','项目管理','/project/task/save','<span class="tag danger">失败</span>','参数校验失败','10:22'],
+        ['zhang.wei','评审','/project/review/submit','<span class="tag danger">失败</span>','网络超时','09:47'],
+      ] },
+    { id:'task-overdue', title:'任务逾期', level:'danger', badge:'异常', num:8, unit:'项',
+      sub:'全局逾期未完成任务', oldest:'最老逾期 5 天', trend:null,
+      subTitle:'逾期任务明细', link:'/tasks?status=3',
+      cols:['任务名称','所属项目','负责人','截止时间','逾期天数','优先级'],
+      rows:[
+        ['检索接口联调','跨模态检索评测集搭建','王嘉禾','12-05','5 天','高'],
+        ['教材样章校对','区域教材数字化共建','周雨薇','12-07','3 天','中'],
+      ] },
+  ];
+
+  // ===== 渲染实例卡片 =====
+  const instGrid = document.getElementById('instanceGrid');
+  instances.forEach((it) => {
+    const barCls = it.heap >= 80 ? 'danger' : it.heap >= 60 ? 'warn' : '';
+    const card = document.createElement('div');
+    card.className = 'instance-card';
+    card.onclick = () => openInstance(it);
+    card.innerHTML = `
+      <div class="instance-top">
+        <div class="instance-name"><span class="dot ${it.status}"></span><span>${it.name}</span></div>
+        <span class="instance-meta">${it.instances} 实例</span>
+      </div>
+      <div class="instance-rows">
+        <div class="metric-line"><span>运行时长</span><span class="val">${it.uptime}</span></div>
+        <div class="metric-line">
+          <span>堆内存</span>
+          <div class="bar"><span class="${barCls}" style="width:${it.heap}%"></span></div>
+          <span class="val">${it.heap}%</span>
+        </div>
+        <div class="metric-line"><span>CPU</span><span class="val">${it.cpu}</span></div>
+      </div>
+      <div class="footer-line">
+        <span>连接池 ${it.pool}</span>
+        <span class="${it.errorBad ? 'bad' : 'ok'}">错误率 ${it.error}</span>
+      </div>`;
+    instGrid.appendChild(card);
+  });
+
+  // ===== 渲染业务卡片 =====
+  const bizGrid = document.getElementById('bizGrid');
+  bizCards.forEach((b) => {
+    const card = document.createElement('div');
+    card.className = `biz-card ${b.level}`;
+    card.onclick = () => openBiz(b);
+    const trendHtml = b.trend ? `<div class="mini-trend">${b.trend.map((v,i)=>`<div class="col ${v>=3?'hot':''}" style="height:${Math.max(6, v*10)}%" title="${v}"></div>`).join('')}</div>` : '';
+    card.innerHTML = `
+      <div class="biz-head">
+        <span class="biz-title">${b.title}</span>
+        <span class="biz-badge badge-${b.level === 'ok' ? 'ok' : b.level}">${b.badge}</span>
+      </div>
+      <div class="biz-main"><span class="biz-num">${b.num}</span><span class="biz-unit">${b.unit}</span></div>
+      <div class="biz-sub">${b.sub}</div>
+      <div class="biz-oldest">${b.oldest}</div>
+      ${trendHtml}`;
+    bizGrid.appendChild(card);
+  });
+
+  // ===== 抽屉逻辑 =====
+  const mask = document.getElementById('mask');
+  const instDrawer = document.getElementById('instanceDrawer');
+  const bizDrawer = document.getElementById('bizDrawer');
+
+  function openInstance(it) {
+    document.getElementById('instDrawerTitle').textContent = it.name;
+    document.getElementById('instDrawerSub').textContent = `127.0.0.1:6806 · ${it.status === 'up' ? 'UP' : 'UNKNOWN'}`;
+    instDrawer.classList.add('show');
+    mask.classList.add('show');
+  }
+  function openBiz(b) {
+    document.getElementById('bizDrawerTitle').textContent = b.title;
+    document.getElementById('bizDrawerSub').textContent = b.subTitle;
+    const body = document.getElementById('bizDrawerBody');
+    if (!b.rows.length) {
+      body.innerHTML = '<div class="note">当前没有滞留条目，流程通畅。</div>';
+      return;
+    }
+    body.innerHTML = `
+      <table class="data-table">
+        <thead><tr>${b.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+      <div class="note">可 <span class="link" onclick="toast('跳转 ${b.link}')">前往对应业务页处理</span>：${b.link}</div>`;
+    bizDrawer.classList.add('show');
+    mask.classList.add('show');
+  }
+  function closeDrawers() {
+    instDrawer.classList.remove('show');
+    bizDrawer.classList.remove('show');
+    mask.classList.remove('show');
+  }
+
+  // 实例抽屉页签
+  document.getElementById('instTabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.tab');
+    if (!tab) return;
+    document.querySelectorAll('#instTabs .tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('pane-' + tab.dataset.pane).classList.add('active');
+  });
+
+  function toast(msg) { alert(msg); }
+</script>
+</body>
+</html>

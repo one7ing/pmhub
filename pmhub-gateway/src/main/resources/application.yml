@@ -1,0 +1,12 @@
+# 本地网关兜底配置。线上以 Nacos 中 pmhub-gateway-dev.yml 为准；
+# 按项目约定不直接修改运行中的 Nacos 配置。
+spring:
+  codec:
+    # 网关主要做路由转发，该值只影响需要在网关内存中解码的请求/响应，避免大文件场景默认缓冲过小。
+    max-in-memory-size: 100MB
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 10000
+        # 大文件上传、ZIP 下载和异步导出轮询不应被网关短超时中断。
+        response-timeout: 10m

@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.workflow.apply.mapper.ProjectApplyMapper">
+
+    <!--
+      列表/详情共用的一段。
+      当前审批人姓名用标量子查询取：会签/或签时同一节点有多行，
+      直接 left join 会把一张单子放大成多行，分页总数也会跟着变多。
+    -->
+    <sql id="selectApplyVo">
+        select a.id                as id,
+               a.apply_no          as applyNo,
+               a.type_code         as typeCode,
+               (select f.flow_name
+                  from pmhub_approval_flow f
+                 where f.flow_key = a.type_code
+                 limit 1)           as typeName,
+               a.title             as title,
+               a.biz_project_id    as bizProjectId,
+               a.biz_project_name  as bizProjectName,
+               a.form_data         as formDataJson,
+               a.form_schema_snapshot as formSchemaSnapshot,
+               (select f.post_action
+                  from pmhub_approval_flow f
+                 where f.flow_key = a.type_code
+                 limit 1)           as postAction,
+               a.project_name      as projectName,
+               a.description       as description,
+               a.college_id        as collegeId,
+               a.college_name      as collegeName,
+               a.leader_id         as leaderId,
+               a.leader_name       as leaderName,
+               a.member_json       as memberJson,
+               a.budget            as budget,
+               a.begin_time        as beginTime,
+               a.end_time          as endTime,
+               a.attachment_ids    as attachmentIds,
+               a.status            as status,
+               a.current_node      as currentNode,
+               a.current_approver_id as currentApproverId,
+               a.round             as round,
+               a.project_id        as projectId,
+               a.last_comment      as lastComment,
+               a.submitted_time    as submittedTime,
+               a.finished_time     as finishedTime,
+               a.created_by        as createdBy,
+               a.created_time      as createdTime,
+               (select n.approver_name
+                  from pmhub_approval_node n
+                 where n.apply_id = a.id
+                   and n.round = a.round
+                   and n.node_code = a.current_node
+                   and n.approver_id = a.current_approver_id
+                 limit 1)           as currentApproverName
+        <if test="_parameter.containsKey('todoUserId') and todoUserId != null">
+               ,
+               (select n.id
+                  from pmhub_approval_node n
+                 where n.apply_id = a.id
+                   and n.round = a.round
+                   and n.node_code = a.current_node
+                   and n.approver_id = #{todoUserId}
+                   and n.status = 0
+                 limit 1)           as myTaskId,
+               (select n.node_name
+                  from pmhub_approval_node n
+                 where n.apply_id = a.id
+                   and n.round = a.round
+                   and n.node_code = a.current_node
+                   and n.approver_id = #{todoUserId}
+                   and n.status = 0
+                 limit 1)           as nodeName,
+               (select n.multi_mode
+                  from pmhub_approval_node n
+                 where n.apply_id = a.id
+                   and n.round = a.round
+                   and n.node_code = a.current_node
+                   and n.approver_id = #{todoUserId}
+                   and n.status = 0
+                 limit 1)           as multiMode,
+               (select n.created_time
+                  from pmhub_approval_node n
+                 where n.apply_id = a.id
+                   and n.round = a.round
+                   and n.node_code = a.current_node
+                   and n.approver_id = #{todoUserId}
+                   and n.status = 0
+                 limit 1)           as arriveAt
+        </if>
+        from pmhub_apply a
+    </sql>
+
+    <select id="selectApplyPage" resultType="com.laigeoffer.pmhub.workflow.apply.domain.vo.ApplyVO">
+        <include refid="selectApplyVo"/>
+        where a.deleted = 0
+        <if test="query.typeCode != null and query.typeCode != ''">
+            and a.type_code = #{query.typeCode}
+        </if>
+        <if test="query.keyword != null and query.keyword != ''">
+            and (a.title like concat('%', #{query.keyword}, '%')
+                 or a.apply_no like concat('%', #{query.keyword}, '%')
+                 or a.biz_project_name like concat('%', #{query.keyword}, '%')
+                 or a.project_name like concat('%', #{query.keyword}, '%'))
+        </if>
+        <if test="query.projectName != null and query.projectName != ''">
+            and a.project_name like concat('%', #{query.projectName}, '%')
+        </if>
+        <if test="query.status != null and query.status != ''">
+            and a.status = #{query.status}
+        </if>
+        <if test="query.applyNo != null and query.applyNo != ''">
+            and a.apply_no = #{query.applyNo}
+        </if>
+        <!-- 数据范围：由后端按角色算好，前端传不进来 -->
+        <if test="scope != null and scope.scopeType == 'SELF'">
+            and a.leader_id = #{scope.userId}
+        </if>
+        <if test="scope != null and scope.scopeType == 'COLLEGE'">
+            <choose>
+                <when test="scope.deptIds != null and scope.deptIds.size() > 0">
+                    and a.college_id in
+                    <foreach collection="scope.deptIds" item="deptId" open="(" separator="," close=")">#{deptId}</foreach>
+                </when>
+                <otherwise>
+                    and 1 = 0
+                </otherwise>
+            </choose>
+        </if>
+        <!-- 待办：快照口径，只返回当前轮当前节点且本人待处理的单子 -->
+        <if test="todoUserId != null">
+            and exists (select 1
+                          from pmhub_approval_node n
+                         where n.apply_id = a.id
+                           and n.round = a.round
+                           and n.node_code = a.current_node
+                           and n.approver_id = #{todoUserId}
+                           and n.status = 0)
+        </if>
+        order by a.created_time desc
+    </select>
+
+    <select id="selectApplyDetail" resultType="com.laigeoffer.pmhub.workflow.apply.domain.vo.ApplyVO">
+        <include refid="selectApplyVo"/>
+        where a.deleted = 0 and a.id = #{id}
+    </select>
+
+    <!-- 写操作统一入口：先锁主表行，再读快照和推进状态 -->
+    <select id="selectByIdForUpdate" resultType="com.laigeoffer.pmhub.workflow.apply.domain.ProjectApply">
+        select id                    as id,
+               apply_no              as applyNo,
+               type_code             as typeCode,
+               title                 as title,
+               project_name          as projectName,
+               description           as description,
+               college_id            as collegeId,
+               college_name          as collegeName,
+               leader_id             as leaderId,
+               leader_name           as leaderName,
+               member_json           as memberJson,
+               form_data             as formData,
+               form_schema_snapshot  as formSchemaSnapshot,
+               budget                as budget,
+               begin_time            as beginTime,
+               end_time              as endTime,
+               attachment_ids        as attachmentIds,
+               status                as status,
+               current_node          as currentNode,
+               current_approver_id   as currentApproverId,
+               round                 as round,
+               version               as version,
+               project_id            as projectId,
+               biz_project_id        as bizProjectId,
+               biz_project_name      as bizProjectName,
+               last_comment          as lastComment,
+               submitted_time        as submittedTime,
+               finished_time         as finishedTime,
+               created_by            as createdBy,
+               created_time          as createdTime,
+               updated_by            as updatedBy,
+               updated_time          as updatedTime,
+               deleted               as deleted
+        from pmhub_apply
+        where id = #{id}
+          and deleted = 0
+        for update
+    </select>
+
+    <!--
+      推进状态。
+      where 里带 version 是乐观锁：两个人同时点通过，只有一个能改到，
+      另一个影响行数为 0，Service 据此抛"操作冲突"。
+      lastComment / finishedTime 用 if 包住，是因为不是每次推进都要写这两个字段，
+      不加 if 会把上一轮的意见覆盖成 null。
+    -->
+    <update id="advance">
+        update pmhub_apply
+        <set>
+            status = #{status},
+            current_node = #{currentNode},
+            current_approver_id = #{currentApproverId},
+            <if test="lastComment != null and lastComment != ''">
+                last_comment = #{lastComment},
+            </if>
+            <if test="finishedTime != null">
+                finished_time = #{finishedTime},
+            </if>
+            <if test="round != null">
+                round = #{round},
+            </if>
+            <if test="submittedTime != null">
+                submitted_time = #{submittedTime},
+            </if>
+            version = version + 1,
+            updated_time = now()
+        </set>
+        where id = #{id} and version = #{version}
+    </update>
+
+    <!--
+      立项成功后回填展示用 project_id：只在为空时写入，重复回填幂等，
+      不修改审批状态，也不参与落地补偿判断。
+    -->
+    <update id="bindProjectIfAbsent">
+        update pmhub_apply
+        set project_id   = #{projectId},
+            updated_time = now()
+        where id = #{id}
+          and (project_id is null or project_id = '')
+    </update>
+
+    <!--
+      生成申报编号用的：取当天已用的最大编号，再 +1。
+      并发下可能撞号，所以 apply_no 上加了唯一索引兜底，
+      真撞了插入会失败，Service 里重试一次即可。
+    -->
+    <select id="selectMaxApplyNoOfDay" resultType="java.lang.String">
+        select max(apply_no) from pmhub_apply where apply_no like concat(#{prefix}, '%')
+    </select>
+
+    <!--
+      首页统计的数据范围条件和列表页保持一致。
+      抽成片段是因为下面的统计 SQL 都要用它，
+      哪天范围规则变了（比如加个"只看本专业"），改这一处就行。
+    -->
+    <sql id="scopeWhere">
+        <if test="scope != null and scope.scopeType == 'SELF'">
+            and a.leader_id = #{scope.userId}
+        </if>
+        <if test="scope != null and scope.scopeType == 'COLLEGE'">
+            <choose>
+                <when test="scope.deptIds != null and scope.deptIds.size() > 0">
+                    and a.college_id in
+                    <foreach collection="scope.deptIds" item="deptId" open="(" separator="," close=")">#{deptId}</foreach>
+                </when>
+                <otherwise>
+                    and 1 = 0
+                </otherwise>
+            </choose>
+        </if>
+    </sql>
+
+    <select id="countGroupByStatus"
+            resultType="com.laigeoffer.pmhub.workflow.apply.domain.vo.CountItemVO">
+        select a.status as name, count(1) as value
+        from pmhub_apply a
+        where a.deleted = 0
+        <include refid="scopeWhere"/>
+        group by a.status
+    </select>
+
+    <!-- 首页 KPI：范围内申报单的申请经费合计 -->
+    <select id="sumBudget" resultType="java.math.BigDecimal">
+        select coalesce(sum(a.budget), 0)
+        from pmhub_apply a
+        where a.deleted = 0
+        <include refid="scopeWhere"/>
+    </select>
+
+    <!--
+      按月统计。date_format 出来的 name 直接就是「2026-10」这种，
+      前端拿它当横坐标，缺哪个月自己补 0。
+      起点用「几个月前那个月的 1 号」而不是 now() - 180 天，
+      否则月初跑出来的柱子会少半个月的数据。
+    -->
+    <select id="countGroupByMonth"
+            resultType="com.laigeoffer.pmhub.workflow.apply.domain.vo.CountItemVO">
+        select date_format(a.created_time, '%Y-%m') as name, count(1) as value
+        from pmhub_apply a
+        where a.deleted = 0
+          and a.created_time >= date_format(date_sub(curdate(), interval #{months} month), '%Y-%m-01')
+        <include refid="scopeWhere"/>
+        group by date_format(a.created_time, '%Y-%m')
+        order by name
+    </select>
+    <!-- 首页 KPI：范围内申报单的申请经费合计 -->
+    <select id="sumBudget" resultType="java.math.BigDecimal">
+        select coalesce(sum(a.budget), 0)
+        from pmhub_apply a
+        where a.deleted = 0
+        <include refid="scopeWhere"/>
+    </select>
+
+</mapper>

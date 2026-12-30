@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { width:1680px; background:#fff; color:#0f172a;
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif; -webkit-font-smoothing:antialiased; }
+  .canvas { padding: 22px 30px 18px; }
+  .h1 { font-size: 28px; font-weight: 700; letter-spacing:.4px; }
+  .h1 span { color:#4f46e5; }
+  .sub { font-size: 12.5px; color:#64748b; margin-top:6px; }
+
+  .flow { border:1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px 12px; margin-top: 14px; background:#fbfcfd; position:relative; }
+  .fhead { display:flex; align-items:center; gap:9px; margin-bottom: 10px; }
+  .idx { width:22px; height:22px; border-radius:6px; background:#4f46e5; color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .ftitle { font-size:14.5px; font-weight:700; }
+  .fsub { font-size:11.5px; color:#64748b; }
+  .badge { margin-left:auto; font-size:11px; padding:3px 9px; border-radius:999px; border:1px solid #c7d2fe; color:#4338ca; background:#eef2ff; }
+
+  .steps { display:flex; align-items:stretch; }
+  .step { flex:1; min-width:0; background:#fff; border:1px solid #e2e8f0; border-radius:9px; padding:8px 10px 9px; position:relative; }
+  .step .n { font-size:10.5px; font-weight:700; color:#94a3b8; letter-spacing:.5px; }
+  .step .st { font-size:12.5px; font-weight:700; margin:1px 0 4px; line-height:1.35; }
+  .step .sd { font-size:11px; color:#475569; line-height:1.5; }
+  .step .sd b { color:#1e293b; font-weight:600; }
+  .sep { flex:none; width:16px; display:flex; align-items:center; justify-content:center; color:#a5b4fc; font-size:14px; font-weight:700; }
+
+  .s-client { border-color:#bfdbfe; background:#f6faff; }
+  .s-gw { border-color:#c7d2fe; background:#f7f8ff; }
+  .s-auth { border-color:#ddd6fe; background:#faf8ff; }
+  .s-sys { border-color:#d9f0e6; background:#f6fdf9; }
+  .s-proj { border-color:#fde68a; background:#fffdf4; }
+  .s-wf { border-color:#f9a8d4; background:#fff8fb; }
+  .s-job { border-color:#99f6e4; background:#f4fdfb; }
+
+  .note { margin-top:9px; font-size:11px; color:#475569; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:7px; padding:6px 9px; line-height:1.55; }
+  .note b { color:#0f172a; }
+  .foot { display:flex; justify-content:space-between; font-size:10.5px; color:#94a3b8; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="h1">PmHub · <span>关键业务链路</span></div>
+  <div class="sub">同样从代码梳理：箭头方向即调用方向；四条链路覆盖认证、立项、通知、变更，也是这套系统里所有跨服务写操作的处理方式</div>
+
+  <!-- 链路1 -->
+  <div class="flow">
+    <div class="fhead">
+      <div class="idx">1</div>
+      <div class="ftitle">登录与鉴权</div>
+      <div class="fsub">唯一一条不需要 Token 的链路，登录态最终落在 Redis</div>
+      <div class="badge">同步调用 · 失败即拒绝</div>
+    </div>
+    <div class="steps">
+      <div class="step s-client"><div class="n">STEP 01</div><div class="st">浏览器提交登录</div><div class="sd">POST <b>/auth/login</b>，此时还不带 Token</div></div>
+      <div class="sep">›</div>
+      <div class="step s-gw"><div class="n">STEP 02</div><div class="st">网关放行</div><div class="sd">命中 <b>ignore.whites</b> 跳过鉴权，但仍受 /auth 30qps 令牌桶约束</div></div>
+      <div class="sep">›</div>
+      <div class="step s-auth"><div class="n">STEP 03</div><div class="st">认证服务限流</div><div class="sd">@RateLimiter 双维度：IP 20 次/分、账号 10 次/分，超限封 10 分钟</div></div>
+      <div class="sep">›</div>
+      <div class="step s-sys"><div class="n">STEP 04</div><div class="st">取用户与权限</div><div class="sd">Feign <b>/system/user/info/{username}</b>，返回用户、角色、按钮权限（@InnerAuth）</div></div>
+      <div class="sep">›</div>
+      <div class="step s-auth"><div class="n">STEP 05</div><div class="st">校验并签发</div><div class="sd">校验密码、账号状态与错误次数，签发 JWT，LoginUser 整体写 <b>login_tokens:*</b></div></div>
+      <div class="sep">›</div>
+      <div class="step s-gw"><div class="n">STEP 06</div><div class="st">后续请求鉴权</div><div class="sd">验签 + Redis 是否存在该 key；剩余 10 分钟自动续期，再按 Path 转发</div></div>
+    </div>
+    <div class="note"><b>设计取舍：</b>Token 只做签名，真正的会话状态在 Redis —— 因此“封禁账号 / 强制下线”只需删 key，代价是每次请求多一次 Redis 查询；网关验签异常统一按 401 返回，避免前端拿着坏 Token 反复弹 500。</div>
+  </div>
+
+  <!-- 链路2 -->
+  <div class="flow">
+    <div class="fhead">
+      <div class="idx">2</div>
+      <div class="ftitle">立项：申报审批 → 建出正式项目</div>
+      <div class="fsub">审批在 workflow 库，项目在 project 库，跨库只能靠补偿任务</div>
+      <div class="badge">最终一致 · 幂等重试</div>
+    </div>
+    <div class="steps">
+      <div class="step s-client"><div class="n">STEP 01</div><div class="st">提交申报单</div><div class="sd">/workflow/apply/save → /{id}/submit，附件单独上传</div></div>
+      <div class="sep">›</div>
+      <div class="step s-wf"><div class="n">STEP 02</div><div class="st">状态机流转</div><div class="sd">DRAFT → PENDING，首级审批人按申请人身份实时计算</div></div>
+      <div class="sep">›</div>
+      <div class="step s-wf"><div class="n">STEP 03</div><div class="st">逐级审批</div><div class="sd">中间级仍为 PENDING 并指向下一节点；末级才转 APPROVED；驳回/撤回是独立迁移</div></div>
+      <div class="sep">›</div>
+      <div class="step s-wf"><div class="n">STEP 04</div><div class="st">写立项待办</div><div class="sd">审批通过只写同步任务（apply_no + pending），<b>不阻塞审批事务</b></div></div>
+      <div class="sep">›</div>
+      <div class="step s-job"><div class="n">STEP 05</div><div class="st">ProjectSyncJob</div><div class="sd">每 60s 扫描，数据库抢占防多实例重复；失败按退避重试</div></div>
+      <div class="sep">›</div>
+      <div class="step s-proj"><div class="n">STEP 06</div><div class="st">创建项目</div><div class="sd">POST <b>/project/inner/createFromApply</b>；先按 apply_no 查重，并发靠唯一索引兜底</div></div>
+      <div class="sep">›</div>
+      <div class="step s-proj"><div class="n">STEP 07</div><div class="st">落库并回执</div><div class="sd">建项目 / 阶段 / 成员；超 8 次失败置 failed，进入监控告警与人工补建</div></div>
+    </div>
+    <div class="note"><b>为什么不用 Seata：</b>代码里明确写了“审批先过、项目晚几秒建出来业务上可接受”。用分布式事务会把两个服务绑死，project 抖动就卡住审批；改成补偿 + 幂等后，超时重发、定时重试、人工补建都安全。</div>
+  </div>
+
+  <!-- 链路3 -->
+  <div class="flow">
+    <div class="fhead">
+      <div class="idx">3</div>
+      <div class="ftitle">任务与材料预警 → 外部通知</div>
+      <div class="fsub">站内记录同步写，外部通知走发件箱异步投递</div>
+      <div class="badge">异步 · 至少一次</div>
+    </div>
+    <div class="steps">
+      <div class="step s-proj"><div class="n">STEP 01</div><div class="st">定时任务触发</div><div class="sd">4 个 @Scheduled：任务临期、已逾期、逾期状态流转、周报汇总</div></div>
+      <div class="sep">›</div>
+      <div class="step s-proj"><div class="n">STEP 02</div><div class="st">先写站内记录</div><div class="sd">落 pmhub_project_task_notify，收件人打开系统即可看到</div></div>
+      <div class="sep">›</div>
+      <div class="step s-wf"><div class="n">STEP 03</div><div class="st">通知入队</div><div class="sd">Feign <b>/workflow/notify/inner/enqueue</b>；入队即成功，调用方不回滚业务</div></div>
+      <div class="sep">›</div>
+      <div class="step s-job"><div class="n">STEP 04</div><div class="st">NotifyOutboxJob</div><div class="sd">每 30s 取到期记录，next_time 租约抢占 5 分钟，无需分布式锁</div></div>
+      <div class="sep">›</div>
+      <div class="step s-wf"><div class="n">STEP 05</div><div class="st">按渠道投递</div><div class="sd">Email / 企业微信 / 日志三种实现，统一 NotifyChannel 接口 + 模板渲染</div></div>
+      <div class="sep">›</div>
+      <div class="step s-job"><div class="n">STEP 06</div><div class="st">结果与清理</div><div class="sd">成功置已发、无地址跳过；失败退避 8 次后转人工；每天 03:30 清理历史</div></div>
+    </div>
+    <div class="note"><b>设计取舍：</b>邮件、企业微信会限流、会超时，不是一次调用能定成败的动作，所以用 outbox 表兜住“已产生但没发出去”的通知；站内信与外部通知拆开，保证用户至少能在系统里看到。</div>
+  </div>
+
+  <!-- 链路4 -->
+  <div class="flow">
+    <div class="fhead">
+      <div class="idx">4</div>
+      <div class="ftitle">项目变更生效</div>
+      <div class="fsub">变更单在 workflow，回写项目主数据在 project</div>
+      <div class="badge">最终一致 · 数据库抢占</div>
+    </div>
+    <div class="steps">
+      <div class="step s-client"><div class="n">STEP 01</div><div class="st">发起变更</div><div class="sd">前端提交变更单，填写要修改的项目字段与理由</div></div>
+      <div class="sep">›</div>
+      <div class="step s-wf"><div class="n">STEP 02</div><div class="st">走同一条审批链</div><div class="sd">复用申报的审批人解析与状态机，不另建一套流程</div></div>
+      <div class="sep">›</div>
+      <div class="step s-wf"><div class="n">STEP 03</div><div class="st">通过后标记待生效</div><div class="sd">不改项目库，只落“待生效”标记，避免审批事务跨服务</div></div>
+      <div class="sep">›</div>
+      <div class="step s-job"><div class="n">STEP 04</div><div class="st">ChangeEffectJob</div><div class="sd">每 30s 扫描待生效记录，数据库抢占保证同一条只回写一次</div></div>
+      <div class="sep">›</div>
+      <div class="step s-proj"><div class="n">STEP 05</div><div class="st">回写项目主数据</div><div class="sd">Feign 调 project 内部接口，更新名称、预算、成员、阶段等字段</div></div>
+      <div class="sep">›</div>
+      <div class="step s-job"><div class="n">STEP 06</div><div class="st">收尾</div><div class="sd">成功置已生效；失败保留待重试并计入监控指标</div></div>
+    </div>
+    <div class="note"><b>一致性口径：</b>与立项同一套思路 —— 谁拥有数据谁负责扫描（扫描方在 workflow 侧），跨服务只传“要改什么”，项目侧做最终校验与落库。</div>
+  </div>
+
+  <div class="foot">
+    <span>源码对应：AuthFilter / RedisTokenBucketRateLimiter、ApplyStateMachine、ProjectSyncJob、NotifyOutboxJob、ChangeEffectJob</span>
+    <span>定时任务间隔、重试次数均取自代码默认值，可通过 Nacos 配置覆盖</span>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.laigeoffer.pmhub.project.mapper.TcPlanCaseMapper">
+
+    <!--
+        按计划统计执行结果分布。
+        返回 planId / result / cnt 明细行，Java 侧再拼成 5 个固定 key 的 map，
+        这样前端拿到的永远是「通过/失败/阻塞/跳过/未执行」五项齐全的分布，不会缺键。
+    -->
+    <select id="countByPlanIds" resultType="java.util.LinkedHashMap">
+        select plan_id as planId, result as result, count(1) as cnt
+        from tc_plan_case
+        where plan_id in
+        <foreach collection="planIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        group by plan_id, result
+    </select>
+
+    <!--
+        用例所属模块分布：只统计传入的计划，模块名为空归到「未分类」，
+        否则报告里的环形图会出现一个没有名字的扇区。
+    -->
+    <select id="countByModule" resultType="java.util.LinkedHashMap">
+        select coalesce(nullif(module_name, ''), '未分类') as name, count(1) as value
+        from tc_plan_case
+        where plan_id in
+        <foreach collection="planIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        group by coalesce(nullif(module_name, ''), '未分类')
+        order by value desc
+    </select>
+
+</mapper>

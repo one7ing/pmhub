@@ -1,0 +1,94 @@
+spring:
+  security:
+    user:
+      name: admin
+      password: 123456
+  boot:
+    admin:
+      ui:
+        title: PmHub Monitor
+      discovery:
+        enabled: true
+        ignored-services: pmhub-monitor
+pmhub:
+  alert:
+    # 告警总开关
+    enabled: true
+    # 容器内访问宿主机的 Prometheus；若 monitor 直接跑在本机可改 localhost
+    prometheus-url: http://localhost:9090
+    # 每 30 秒评估一轮
+    evaluate-interval-ms: 30000
+    # 同一个问题 5 分钟内只发一次
+    dedup-window-seconds: 300
+    # 服务已下线时，抑制它的其他指标告警，避免刷屏
+    suppress-when-service-down: true
+    rules:
+      - name: 指标采集中断（兜底）
+        expr: sum(up == 0)
+        operator: ">"
+        threshold: 0
+        pending-count: 5
+        level: P2
+        summary: Prometheus 持续抓取不到实例指标。服务上下线由 Spring Boot Admin 秒级告警，这里只在长时间采集不到时兜底
+        unit: " 个"
+      - name: 数据库连接池排队
+        expr: max(druid_connections_pending)
+        operator: ">"
+        threshold: 3
+        pending-count: 3
+        level: P1
+        summary: 连接池出现等待线程，接口即将变慢，通常是慢 SQL 或有长事务
+        unit: " 个线程"
+      - name: 接口响应过慢
+        expr: max(histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket[5m]))))
+        operator: ">"
+        threshold: 2
+        pending-count: 3
+        level: P1
+        summary: 接口 P99 响应时间超过 2 秒
+        unit: " 秒"
+      - name: 审批待办积压
+        expr: sum(pmhub_approval_pending)
+        operator: ">"
+        threshold: 200
+        pending-count: 2
+        level: P1
+        summary: 审批待办积压过多，业务流程可能卡住
+        unit: " 条"
+      - name: 审批长时间无处理
+        expr: max(pmhub_approval_oldest_seconds)
+        operator: ">"
+        threshold: 259200
+        pending-count: 1
+        level: P1
+        summary: 有申请在审批节点停留超过 3 天，流程可能卡在某个审批人身上
+        unit: " 秒"
+      - name: 登录失败激增
+        expr: sum(increase(pmhub_login_failure_total[5m]))
+        operator: ">"
+        threshold: 30
+        pending-count: 2
+        level: P1
+        summary: 短时间登录失败次数异常，可能存在密码爆破
+        unit: " 次"
+      - name: 堆内存高位
+        expr: max(jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"})
+        operator: ">"
+        threshold: 0.9
+        pending-count: 3
+        level: P1
+        summary: 堆内存使用率超过 90%，需要注意 GC 压力和内存泄漏
+      - name: 限流频繁触发
+        expr: sum(increase(pmhub_ratelimit_rejected_total[5m]))
+        operator: ">"
+        threshold: 100
+        pending-count: 2
+        level: P2
+        summary: 网关限流频繁拒绝，可能遇到突发流量或异常调用
+        unit: " 次"
+    mail:
+      # 邮件渠道默认关闭。配好 spring.mail.host 后改成 true 即可生效
+      enabled: false
+      to: []
+      subject-prefix: "[PmHub 告警]"
+      min-level: P1

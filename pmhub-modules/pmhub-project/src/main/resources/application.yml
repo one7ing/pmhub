@@ -1,0 +1,15 @@
+# 本地文件上传限制。Nacos 中未配置 multipart 时使用该配置；
+# 如线上 Nacos 显式配置，以 Nacos 为准。
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+
+pmhub:
+  file:
+    # 与 system/workflow 统一复用 pmhub.profile，三服务落同一存储根目录
+    root: ${pmhub.profile:/data/uploadPath}
+    temp-expire-hours: 24
+    # 异步导出/导入结果文件保留时长；用户下载成功后也会立即删除
+    result-retention-hours: 24

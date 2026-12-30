@@ -1,0 +1,18 @@
+# Grafana 数据源自动加载
+# Grafana 启动时读取，容器内可直接用服务名访问 Prometheus
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    # 固定 uid，面板 JSON 里直接引用，不依赖模板变量
+    uid: prometheus
+    access: proxy
+    url: http://pmhub-prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      # 与 Prometheus 的 scrape_interval 保持一致
+      timeInterval: 15s
+      httpMethod: POST

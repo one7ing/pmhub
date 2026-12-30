@@ -1,0 +1,3090 @@
+{
+  "live": [
+    {
+      "path": "/system/file/download",
+      "method": "GET",
+      "tag": "file-controller",
+      "summary": "fileDownload",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/file/download/resource",
+      "method": "GET",
+      "tag": "file-controller",
+      "summary": "resourceDownload",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/file/upload",
+      "method": "POST",
+      "tag": "file-controller",
+      "summary": "uploadFile",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/file/uploads",
+      "method": "POST",
+      "tag": "file-controller",
+      "summary": "uploadFiles",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/config",
+      "method": "PUT",
+      "tag": "sys-config-controller",
+      "summary": "edit",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/config",
+      "method": "POST",
+      "tag": "sys-config-controller",
+      "summary": "add",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/config/configKey/{}",
+      "method": "GET",
+      "tag": "sys-config-controller",
+      "summary": "getConfigKey",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/config/export",
+      "method": "POST",
+      "tag": "sys-config-controller",
+      "summary": "export",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/config/list",
+      "method": "GET",
+      "tag": "sys-config-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/config/refreshCache",
+      "method": "DELETE",
+      "tag": "sys-config-controller",
+      "summary": "refreshCache",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/config/{}",
+      "method": "DELETE",
+      "tag": "sys-config-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/config/{}",
+      "method": "GET",
+      "tag": "sys-config-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dept",
+      "method": "PUT",
+      "tag": "sys-dept-controller",
+      "summary": "edit",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dept",
+      "method": "POST",
+      "tag": "sys-dept-controller",
+      "summary": "add",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dept/list",
+      "method": "GET",
+      "tag": "sys-dept-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dept/list/exclude/{}",
+      "method": "GET",
+      "tag": "sys-dept-controller",
+      "summary": "excludeChild",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dept/{}",
+      "method": "GET",
+      "tag": "sys-dept-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dept/{}",
+      "method": "DELETE",
+      "tag": "sys-dept-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/data",
+      "method": "PUT",
+      "tag": "sys-dict-data-controller",
+      "summary": "edit",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/data",
+      "method": "POST",
+      "tag": "sys-dict-data-controller",
+      "summary": "add",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/data/export",
+      "method": "POST",
+      "tag": "sys-dict-data-controller",
+      "summary": "export",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/data/list",
+      "method": "GET",
+      "tag": "sys-dict-data-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/data/type/{}",
+      "method": "GET",
+      "tag": "sys-dict-data-controller",
+      "summary": "dictType",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/data/varList",
+      "method": "GET",
+      "tag": "sys-dict-data-controller",
+      "summary": "varList",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/data/{}",
+      "method": "DELETE",
+      "tag": "sys-dict-data-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/data/{}",
+      "method": "GET",
+      "tag": "sys-dict-data-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/type",
+      "method": "PUT",
+      "tag": "sys-dict-type-controller",
+      "summary": "edit",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/type",
+      "method": "POST",
+      "tag": "sys-dict-type-controller",
+      "summary": "add",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/type/export",
+      "method": "POST",
+      "tag": "sys-dict-type-controller",
+      "summary": "export",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/type/list",
+      "method": "GET",
+      "tag": "sys-dict-type-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/type/optionselect",
+      "method": "GET",
+      "tag": "sys-dict-type-controller",
+      "summary": "optionselect",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/type/refreshCache",
+      "method": "DELETE",
+      "tag": "sys-dict-type-controller",
+      "summary": "refreshCache",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/type/{}",
+      "method": "DELETE",
+      "tag": "sys-dict-type-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/dict/type/{}",
+      "method": "GET",
+      "tag": "sys-dict-type-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/",
+      "method": "GET",
+      "tag": "sys-index-controller",
+      "summary": "index",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/",
+      "method": "PUT",
+      "tag": "sys-index-controller",
+      "summary": "index",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/",
+      "method": "POST",
+      "tag": "sys-index-controller",
+      "summary": "index",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/",
+      "method": "DELETE",
+      "tag": "sys-index-controller",
+      "summary": "index",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/",
+      "method": "PATCH",
+      "tag": "sys-index-controller",
+      "summary": "index",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/monitor/logininfor",
+      "method": "POST",
+      "tag": "sys-logininfor-controller",
+      "summary": "add",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/monitor/logininfor/clean",
+      "method": "DELETE",
+      "tag": "sys-logininfor-controller",
+      "summary": "clean",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/monitor/logininfor/export",
+      "method": "POST",
+      "tag": "sys-logininfor-controller",
+      "summary": "export",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/monitor/logininfor/list",
+      "method": "GET",
+      "tag": "sys-logininfor-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/monitor/logininfor/unlock/{}",
+      "method": "GET",
+      "tag": "sys-logininfor-controller",
+      "summary": "unlock",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/monitor/logininfor/{}",
+      "method": "DELETE",
+      "tag": "sys-logininfor-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/menu",
+      "method": "PUT",
+      "tag": "sys-menu-controller",
+      "summary": "edit",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/menu",
+      "method": "POST",
+      "tag": "sys-menu-controller",
+      "summary": "add",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/menu/getRouters",
+      "method": "GET",
+      "tag": "sys-menu-controller",
+      "summary": "getRouters",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/menu/list",
+      "method": "GET",
+      "tag": "sys-menu-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/menu/roleMenuTreeselect/{}",
+      "method": "GET",
+      "tag": "sys-menu-controller",
+      "summary": "roleMenuTreeselect",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/menu/treeselect",
+      "method": "GET",
+      "tag": "sys-menu-controller",
+      "summary": "treeselect",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/menu/{}",
+      "method": "GET",
+      "tag": "sys-menu-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/menu/{}",
+      "method": "DELETE",
+      "tag": "sys-menu-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/notice",
+      "method": "PUT",
+      "tag": "sys-notice-controller",
+      "summary": "edit",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/notice",
+      "method": "POST",
+      "tag": "sys-notice-controller",
+      "summary": "add",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/notice/list",
+      "method": "GET",
+      "tag": "sys-notice-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/notice/{}",
+      "method": "DELETE",
+      "tag": "sys-notice-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/notice/{}",
+      "method": "GET",
+      "tag": "sys-notice-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/monitor/operlog/clean",
+      "method": "DELETE",
+      "tag": "sys-operlog-controller",
+      "summary": "clean",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/monitor/operlog/export",
+      "method": "POST",
+      "tag": "sys-operlog-controller",
+      "summary": "export",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/monitor/operlog/list",
+      "method": "GET",
+      "tag": "sys-operlog-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/monitor/operlog/{}",
+      "method": "DELETE",
+      "tag": "sys-operlog-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/post",
+      "method": "PUT",
+      "tag": "sys-post-controller",
+      "summary": "edit",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/post",
+      "method": "POST",
+      "tag": "sys-post-controller",
+      "summary": "add",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/post/export",
+      "method": "POST",
+      "tag": "sys-post-controller",
+      "summary": "export",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/post/list",
+      "method": "GET",
+      "tag": "sys-post-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/post/optionselect",
+      "method": "GET",
+      "tag": "sys-post-controller",
+      "summary": "optionselect",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/post/{}",
+      "method": "DELETE",
+      "tag": "sys-post-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/post/{}",
+      "method": "GET",
+      "tag": "sys-post-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/profile",
+      "method": "GET",
+      "tag": "sys-profile-controller",
+      "summary": "profile",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/profile",
+      "method": "PUT",
+      "tag": "sys-profile-controller",
+      "summary": "updateProfile",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/profile/avatar",
+      "method": "POST",
+      "tag": "sys-profile-controller",
+      "summary": "avatar",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/profile/updatePwd",
+      "method": "PUT",
+      "tag": "sys-profile-controller",
+      "summary": "updatePwd",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role",
+      "method": "PUT",
+      "tag": "sys-role-controller",
+      "summary": "edit",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role",
+      "method": "POST",
+      "tag": "sys-role-controller",
+      "summary": "add",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/authUser/allocatedList",
+      "method": "GET",
+      "tag": "sys-role-controller",
+      "summary": "allocatedList",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/authUser/cancel",
+      "method": "PUT",
+      "tag": "sys-role-controller",
+      "summary": "cancelAuthUser",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/authUser/cancelAll",
+      "method": "PUT",
+      "tag": "sys-role-controller",
+      "summary": "cancelAuthUserAll",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/authUser/selectAll",
+      "method": "PUT",
+      "tag": "sys-role-controller",
+      "summary": "selectAuthUserAll",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/authUser/unallocatedList",
+      "method": "GET",
+      "tag": "sys-role-controller",
+      "summary": "unallocatedList",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/changeStatus",
+      "method": "PUT",
+      "tag": "sys-role-controller",
+      "summary": "changeStatus",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/dataScope",
+      "method": "PUT",
+      "tag": "sys-role-controller",
+      "summary": "dataScope",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/deptTree/{}",
+      "method": "GET",
+      "tag": "sys-role-controller",
+      "summary": "deptTree",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/export",
+      "method": "POST",
+      "tag": "sys-role-controller",
+      "summary": "export",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/list",
+      "method": "GET",
+      "tag": "sys-role-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/optionselect",
+      "method": "GET",
+      "tag": "sys-role-controller",
+      "summary": "optionselect",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/{}",
+      "method": "DELETE",
+      "tag": "sys-role-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/role/{}",
+      "method": "GET",
+      "tag": "sys-role-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user",
+      "method": "PUT",
+      "tag": "sys-user-controller",
+      "summary": "edit",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user",
+      "method": "POST",
+      "tag": "sys-user-controller",
+      "summary": "add",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user",
+      "method": "GET",
+      "tag": "sys-user-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/authRole",
+      "method": "PUT",
+      "tag": "sys-user-controller",
+      "summary": "insertAuthRole",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/authRole/{}",
+      "method": "GET",
+      "tag": "sys-user-controller",
+      "summary": "authRole",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/changeStatus",
+      "method": "PUT",
+      "tag": "sys-user-controller",
+      "summary": "changeStatus",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/deptTree",
+      "method": "GET",
+      "tag": "sys-user-controller",
+      "summary": "deptTree",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/export",
+      "method": "POST",
+      "tag": "sys-user-controller",
+      "summary": "export",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/getInfo",
+      "method": "GET",
+      "tag": "sys-user-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/getInfoByUserId/{}",
+      "method": "GET",
+      "tag": "sys-user-controller",
+      "summary": "getInfoByUserId",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/importData",
+      "method": "POST",
+      "tag": "sys-user-controller",
+      "summary": "importData",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/importTemplate",
+      "method": "POST",
+      "tag": "sys-user-controller",
+      "summary": "importTemplate",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/info/{}",
+      "method": "GET",
+      "tag": "sys-user-controller",
+      "summary": "info",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/list",
+      "method": "GET",
+      "tag": "sys-user-controller",
+      "summary": "list",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/listOfInner",
+      "method": "POST",
+      "tag": "sys-user-controller",
+      "summary": "listOfInner",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/register",
+      "method": "POST",
+      "tag": "sys-user-controller",
+      "summary": "register",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/resetPwd",
+      "method": "PUT",
+      "tag": "sys-user-controller",
+      "summary": "resetPwd",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/{}",
+      "method": "DELETE",
+      "tag": "sys-user-controller",
+      "summary": "remove",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/system/user/{}",
+      "method": "GET",
+      "tag": "sys-user-controller",
+      "summary": "getInfo",
+      "source": "api-openapi-system.json"
+    },
+    {
+      "path": "/project/inner/change/effect",
+      "method": "POST",
+      "tag": "inner-change-controller",
+      "summary": "effect",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/inner/change/snapshot",
+      "method": "GET",
+      "tag": "inner-change-controller",
+      "summary": "snapshot",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/inner/createFromApply",
+      "method": "POST",
+      "tag": "inner-project-controller",
+      "summary": "createFromApply",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/achievement/add",
+      "method": "POST",
+      "tag": "project-achievement-controller",
+      "summary": "add",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/achievement/delete",
+      "method": "POST",
+      "tag": "project-achievement-controller",
+      "summary": "delete",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/achievement/edit",
+      "method": "POST",
+      "tag": "project-achievement-controller",
+      "summary": "edit",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/achievement/page",
+      "method": "GET",
+      "tag": "project-achievement-controller",
+      "summary": "page",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/achievement/project/{}",
+      "method": "GET",
+      "tag": "project-achievement-controller",
+      "summary": "listByProject",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/achievement/types",
+      "method": "GET",
+      "tag": "project-achievement-controller",
+      "summary": "types",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/change/context",
+      "method": "GET",
+      "tag": "project-change-context-controller",
+      "summary": "context",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/cockpit/stats",
+      "method": "GET",
+      "tag": "project-cockpit-controller",
+      "summary": "stats",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/cancelCollect",
+      "method": "POST",
+      "tag": "project-collection-controller",
+      "summary": "cancelCollectProject",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/collect",
+      "method": "POST",
+      "tag": "project-collection-controller",
+      "summary": "collectProject",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/add",
+      "method": "POST",
+      "tag": "project-controller",
+      "summary": "add",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/archive",
+      "method": "POST",
+      "tag": "project-controller",
+      "summary": "archived",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/cancelArchive",
+      "method": "POST",
+      "tag": "project-controller",
+      "summary": "cancelArchived",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/delete",
+      "method": "DELETE",
+      "tag": "project-controller",
+      "summary": "deleteProject",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/detail",
+      "method": "POST",
+      "tag": "project-controller",
+      "summary": "detail",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/detail/taskList",
+      "method": "POST",
+      "tag": "project-controller",
+      "summary": "taskList",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/doing",
+      "method": "GET",
+      "tag": "project-controller",
+      "summary": "queryDoingProject",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/edit",
+      "method": "POST",
+      "tag": "project-controller",
+      "summary": "edit",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/list",
+      "method": "POST",
+      "tag": "project-controller",
+      "summary": "list",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/queryAllProject",
+      "method": "GET",
+      "tag": "project-controller",
+      "summary": "queryAllProject",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/quit",
+      "method": "POST",
+      "tag": "project-controller",
+      "summary": "quit",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/select",
+      "method": "GET",
+      "tag": "project-controller",
+      "summary": "queryMyProject",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/statistics",
+      "method": "GET",
+      "tag": "project-controller",
+      "summary": "statistics",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/taskStatisticsByDate",
+      "method": "POST",
+      "tag": "project-controller",
+      "summary": "taskStatisticsByDate",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/expense/add",
+      "method": "POST",
+      "tag": "project-expense-controller",
+      "summary": "add",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/expense/delete",
+      "method": "POST",
+      "tag": "project-expense-controller",
+      "summary": "delete",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/expense/items",
+      "method": "GET",
+      "tag": "project-expense-controller",
+      "summary": "items",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/expense/page",
+      "method": "GET",
+      "tag": "project-expense-controller",
+      "summary": "page",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/expense/summary",
+      "method": "GET",
+      "tag": "project-expense-controller",
+      "summary": "summary",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/file/batchDownload",
+      "method": "POST",
+      "tag": "project-file-controller",
+      "summary": "downloadFileList",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/file/delete",
+      "method": "POST",
+      "tag": "project-file-controller",
+      "summary": "deleteFileList",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/file/download",
+      "method": "POST",
+      "tag": "project-file-controller",
+      "summary": "downloadFile",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/file/list",
+      "method": "POST",
+      "tag": "project-file-controller",
+      "summary": "queryFileList",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/file/rename",
+      "method": "POST",
+      "tag": "project-file-controller",
+      "summary": "rename",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/file/switch-latest",
+      "method": "POST",
+      "tag": "project-file-controller",
+      "summary": "switchLatest",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/file/upload",
+      "method": "POST",
+      "tag": "project-file-controller",
+      "summary": "upload",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/file/versions",
+      "method": "GET",
+      "tag": "project-file-controller",
+      "summary": "versions",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/ledger/detail/{}",
+      "method": "GET",
+      "tag": "project-ledger-controller",
+      "summary": "detail",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/ledger/export",
+      "method": "POST",
+      "tag": "project-ledger-controller",
+      "summary": "export",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/ledger/milestone/audit",
+      "method": "POST",
+      "tag": "project-ledger-controller",
+      "summary": "audit",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/ledger/milestone/submit",
+      "method": "POST",
+      "tag": "project-ledger-controller",
+      "summary": "submit",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/ledger/page",
+      "method": "GET",
+      "tag": "project-ledger-controller",
+      "summary": "page",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/ledger/report/{}",
+      "method": "GET",
+      "tag": "project-ledger-controller",
+      "summary": "exportReport",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/ledger/stats",
+      "method": "GET",
+      "tag": "project-ledger-controller",
+      "summary": "stats",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/ledger/terminate/apply",
+      "method": "POST",
+      "tag": "project-ledger-controller",
+      "summary": "terminateApply",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/ledger/terminate/audit",
+      "method": "POST",
+      "tag": "project-ledger-controller",
+      "summary": "terminateAudit",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/log/list",
+      "method": "POST",
+      "tag": "project-log-controller",
+      "summary": "list",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/inviteMemberList",
+      "method": "POST",
+      "tag": "project-member-controller",
+      "summary": "inviteMemberList",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/member/list",
+      "method": "POST",
+      "tag": "project-member-controller",
+      "summary": "searchMember",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/member/queryUserListById",
+      "method": "POST",
+      "tag": "project-member-controller",
+      "summary": "queryUserListById",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/queryUserList",
+      "method": "POST",
+      "tag": "project-member-controller",
+      "summary": "queryUser",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/removeMemberList",
+      "method": "POST",
+      "tag": "project-member-controller",
+      "summary": "removeMemberList",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/notify/handle",
+      "method": "POST",
+      "tag": "project-notify-controller",
+      "summary": "handle",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/notify/my",
+      "method": "GET",
+      "tag": "project-notify-controller",
+      "summary": "myNotify",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/notify/page",
+      "method": "POST",
+      "tag": "project-notify-controller",
+      "summary": "page",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/notify/read",
+      "method": "POST",
+      "tag": "project-notify-controller",
+      "summary": "read",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/notify/scan",
+      "method": "POST",
+      "tag": "project-notify-controller",
+      "summary": "scan",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/notify/stats",
+      "method": "POST",
+      "tag": "project-notify-controller",
+      "summary": "stats",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/stage/add",
+      "method": "POST",
+      "tag": "project-stage-controller",
+      "summary": "add",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/stage/delete",
+      "method": "DELETE",
+      "tag": "project-stage-controller",
+      "summary": "delete",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/stage/edit",
+      "method": "POST",
+      "tag": "project-stage-controller",
+      "summary": "edit",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/stage/list",
+      "method": "POST",
+      "tag": "project-stage-controller",
+      "summary": "list",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/queryMyTaskList",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "queryMyTaskList",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/add",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "add",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/addChildTask",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "addChildTask",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/addComment",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "addComment",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/burnDownChart",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "burnDownChart",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/delete",
+      "method": "DELETE",
+      "tag": "project-task-controller",
+      "summary": "deleteTask",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/detail",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "detail",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/downloadTaskTemplate",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "downloadTaskTemplate",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/edit",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "edit",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/export",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "export",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/exportAll",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "exportAll",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/file/downloadTemplate",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "downloadTemplate",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/import",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "importData",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/list",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "list",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/log/list",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "queryTaskLogList",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/queryChildTask",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "queryChildTask",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/queryExecutorList",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "queryExecutorList",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/queryUserList",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "queryUserList",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/situation",
+      "method": "POST",
+      "tag": "project-task-controller",
+      "summary": "queryTaskStatusStats",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/assign",
+      "method": "POST",
+      "tag": "review-controller",
+      "summary": "assign",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/expert/candidates",
+      "method": "GET",
+      "tag": "review-controller",
+      "summary": "expertCandidates",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/form/{}",
+      "method": "GET",
+      "tag": "review-controller",
+      "summary": "form",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/item/delete/{}",
+      "method": "POST",
+      "tag": "review-controller",
+      "summary": "removeItem",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/item/list",
+      "method": "GET",
+      "tag": "review-controller",
+      "summary": "listItems",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/item/save",
+      "method": "POST",
+      "tag": "review-controller",
+      "summary": "saveItem",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/my",
+      "method": "GET",
+      "tag": "review-controller",
+      "summary": "myTasks",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/project/{}",
+      "method": "GET",
+      "tag": "review-controller",
+      "summary": "projectReview",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/ranking",
+      "method": "GET",
+      "tag": "review-controller",
+      "summary": "ranking",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/stats",
+      "method": "GET",
+      "tag": "review-controller",
+      "summary": "stats",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/submit",
+      "method": "POST",
+      "tag": "review-controller",
+      "summary": "submit",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/review/unassign/{}",
+      "method": "POST",
+      "tag": "review-controller",
+      "summary": "unassign",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/dependency",
+      "method": "POST",
+      "tag": "task-schedule-controller",
+      "summary": "addDependency",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/dependency/list",
+      "method": "GET",
+      "tag": "task-schedule-controller",
+      "summary": "listDependency",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/dependency/{}",
+      "method": "DELETE",
+      "tag": "task-schedule-controller",
+      "summary": "removeDependency",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/schedule/duration",
+      "method": "POST",
+      "tag": "task-schedule-controller",
+      "summary": "updateDuration",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/schedule/gantt",
+      "method": "GET",
+      "tag": "task-schedule-controller",
+      "summary": "gantt",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/schedule/milestone",
+      "method": "POST",
+      "tag": "task-schedule-controller",
+      "summary": "toggleMilestone",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/project/task/schedule/recalc",
+      "method": "POST",
+      "tag": "task-schedule-controller",
+      "summary": "recalc",
+      "source": "api-openapi-project.json"
+    },
+    {
+      "path": "/workflow/apply/cockpit/stats",
+      "method": "GET",
+      "tag": "apply-cockpit-controller",
+      "summary": "stats",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/approver-candidates",
+      "method": "GET",
+      "tag": "apply-controller",
+      "summary": "approverCandidates",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/dashboard",
+      "method": "GET",
+      "tag": "apply-controller",
+      "summary": "dashboard",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/export",
+      "method": "POST",
+      "tag": "apply-controller",
+      "summary": "export",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/page",
+      "method": "GET",
+      "tag": "apply-controller",
+      "summary": "page",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/project-sync/pending",
+      "method": "GET",
+      "tag": "apply-controller",
+      "summary": "syncPending",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/save",
+      "method": "POST",
+      "tag": "apply-controller",
+      "summary": "save",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/todo",
+      "method": "GET",
+      "tag": "apply-controller",
+      "summary": "todo",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/todo-count",
+      "method": "GET",
+      "tag": "apply-controller",
+      "summary": "todoCount",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/{}",
+      "method": "GET",
+      "tag": "apply-controller",
+      "summary": "detail",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/{}",
+      "method": "DELETE",
+      "tag": "apply-controller",
+      "summary": "remove",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/{}/approve",
+      "method": "POST",
+      "tag": "apply-controller",
+      "summary": "approve",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/{}/reject",
+      "method": "POST",
+      "tag": "apply-controller",
+      "summary": "reject",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/{}/retry-project",
+      "method": "POST",
+      "tag": "apply-controller",
+      "summary": "retryProject",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/{}/submit",
+      "method": "POST",
+      "tag": "apply-controller",
+      "summary": "submit",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/{}/timeline",
+      "method": "GET",
+      "tag": "apply-controller",
+      "summary": "timeline",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/{}/withdraw",
+      "method": "POST",
+      "tag": "apply-controller",
+      "summary": "withdraw",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/file/download/{}",
+      "method": "GET",
+      "tag": "apply-file-controller",
+      "summary": "download",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/file/list/{}",
+      "method": "GET",
+      "tag": "apply-file-controller",
+      "summary": "list",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/file/upload",
+      "method": "POST",
+      "tag": "apply-file-controller",
+      "summary": "upload",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/approval-flow",
+      "method": "GET",
+      "tag": "approval-flow-controller",
+      "summary": "get",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/approval-flow/active",
+      "method": "GET",
+      "tag": "approval-flow-controller",
+      "summary": "active",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/approval-flow/save",
+      "method": "POST",
+      "tag": "approval-flow-controller",
+      "summary": "save",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/apply/inner/nodes",
+      "method": "GET",
+      "tag": "inner-apply-controller",
+      "summary": "nodes",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/inner/enqueue",
+      "method": "POST",
+      "tag": "inner-notify-controller",
+      "summary": "enqueue",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/page",
+      "method": "GET",
+      "tag": "notify-controller",
+      "summary": "page",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/unread-count",
+      "method": "GET",
+      "tag": "notify-controller",
+      "summary": "unreadCount",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/{}/read",
+      "method": "POST",
+      "tag": "notify-controller",
+      "summary": "markRead",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/outbox/page",
+      "method": "GET",
+      "tag": "notify-outbox-controller",
+      "summary": "page",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/outbox/{}/resend",
+      "method": "POST",
+      "tag": "notify-outbox-controller",
+      "summary": "resend",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/template",
+      "method": "PUT",
+      "tag": "notify-template-controller",
+      "summary": "update",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/template/list",
+      "method": "GET",
+      "tag": "notify-template-controller",
+      "summary": "list",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/template/preview",
+      "method": "POST",
+      "tag": "notify-template-controller",
+      "summary": "preview",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/template/vars",
+      "method": "GET",
+      "tag": "notify-template-controller",
+      "summary": "vars",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/notify/template/{}",
+      "method": "GET",
+      "tag": "notify-template-controller",
+      "summary": "get",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/candidates",
+      "method": "GET",
+      "tag": "project-change-controller",
+      "summary": "candidates",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/page",
+      "method": "GET",
+      "tag": "project-change-controller",
+      "summary": "page",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/project/{}",
+      "method": "GET",
+      "tag": "project-change-controller",
+      "summary": "listByProject",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/save",
+      "method": "POST",
+      "tag": "project-change-controller",
+      "summary": "save",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/types",
+      "method": "GET",
+      "tag": "project-change-controller",
+      "summary": "types",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/{}",
+      "method": "GET",
+      "tag": "project-change-controller",
+      "summary": "detail",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/{}/approve",
+      "method": "POST",
+      "tag": "project-change-controller",
+      "summary": "approve",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/{}/reject",
+      "method": "POST",
+      "tag": "project-change-controller",
+      "summary": "reject",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/{}/retry-effect",
+      "method": "POST",
+      "tag": "project-change-controller",
+      "summary": "retryEffect",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/{}/submit",
+      "method": "POST",
+      "tag": "project-change-controller",
+      "summary": "submit",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/{}/urge",
+      "method": "POST",
+      "tag": "project-change-controller",
+      "summary": "urge",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/workflow/change/{}/withdraw",
+      "method": "POST",
+      "tag": "project-change-controller",
+      "summary": "withdraw",
+      "source": "api-openapi-workflow.json"
+    },
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "tag": "auth",
+      "summary": "登录",
+      "source": "auth"
+    },
+    {
+      "path": "/auth/logout",
+      "method": "DELETE",
+      "tag": "auth",
+      "summary": "登出",
+      "source": "auth"
+    }
+  ],
+  "calls": [
+    {
+      "path": "/project/achievement/types",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\achievement.js"
+    },
+    {
+      "path": "/project/achievement/page",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\achievement.js"
+    },
+    {
+      "path": "/project/achievement/project/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\achievement.js"
+    },
+    {
+      "path": "/project/achievement/add",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\achievement.js"
+    },
+    {
+      "path": "/project/achievement/edit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\achievement.js"
+    },
+    {
+      "path": "/project/achievement/delete",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\achievement.js"
+    },
+    {
+      "path": "/workflow/approval-flow",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\apply.js"
+    },
+    {
+      "path": "/workflow/approval-flow/active",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\apply.js"
+    },
+    {
+      "path": "/workflow/approval-flow/save",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\apply.js"
+    },
+    {
+      "path": "/system/role/optionselect",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\apply.js"
+    },
+    {
+      "path": "/workflow/notify/outbox/page",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\apply.js"
+    },
+    {
+      "path": "/workflow/notify/outbox/{}/resend",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\apply.js"
+    },
+    {
+      "path": "/workflow/apply/project-sync/pending",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\apply.js"
+    },
+    {
+      "path": "/workflow/apply/{}/retry-project",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\apply.js"
+    },
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\auth.js"
+    },
+    {
+      "path": "/auth/logout",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\auth.js"
+    },
+    {
+      "path": "/system/user/getInfo",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\auth.js"
+    },
+    {
+      "path": "/system/menu/getRouters",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\auth.js"
+    },
+    {
+      "path": "/system/user/profile",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\auth.js"
+    },
+    {
+      "path": "/system/user/profile",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\auth.js"
+    },
+    {
+      "path": "/system/user/profile/updatePwd",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\auth.js"
+    },
+    {
+      "path": "/system/dict/type/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\auth.js"
+    },
+    {
+      "path": "/system/dict/data/type/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\auth.js"
+    },
+    {
+      "path": "/workflow/change/page",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/types",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/project/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/candidates",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/save",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/{}/submit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/{}/approve",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/{}/reject",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/{}/withdraw",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/{}/urge",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/change/{}/retry-effect",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/project/change/context",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/workflow/approval-flow",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\change.js"
+    },
+    {
+      "path": "/project/cockpit/stats",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\cockpit.js"
+    },
+    {
+      "path": "/workflow/apply/cockpit/stats",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\cockpit.js"
+    },
+    {
+      "path": "/project/taskStatisticsByDate",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\cockpit.js"
+    },
+    {
+      "path": "/workflow/notify/page",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\notifyAdmin.js"
+    },
+    {
+      "path": "/workflow/notify/unread-count",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\notifyAdmin.js"
+    },
+    {
+      "path": "/workflow/notify/{}/read",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\notifyAdmin.js"
+    },
+    {
+      "path": "/workflow/notify/template/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\notifyAdmin.js"
+    },
+    {
+      "path": "/workflow/notify/template/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\notifyAdmin.js"
+    },
+    {
+      "path": "/workflow/notify/template",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\notifyAdmin.js"
+    },
+    {
+      "path": "/workflow/notify/template/preview",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\notifyAdmin.js"
+    },
+    {
+      "path": "/workflow/notify/template/vars",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\notifyAdmin.js"
+    },
+    {
+      "path": "/project/notify/my",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\notifyAdmin.js"
+    },
+    {
+      "path": "/project/notify/scan",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\notifyAdmin.js"
+    },
+    {
+      "path": "/project/list",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/add",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/edit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/detail",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/delete",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/archive",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/cancelArchive",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/quit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/queryAllProject",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/detail/taskList",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/collect",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/cancelCollect",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/statistics",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/select",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/doing",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/stage/list",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/stage/add",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/stage/edit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/stage/delete",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/member/list",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/queryUserList",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/member/queryUserListById",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/inviteMemberList",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/removeMemberList",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/log/list",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/task/situation",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/task/burnDownChart",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/file/list",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/file/delete",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/file/rename",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/file/upload",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/file/versions",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/file/switch-latest",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/ledger/page",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/ledger/detail/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/ledger/stats",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/ledger/milestone/submit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/ledger/milestone/audit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/ledger/terminate/apply",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/ledger/terminate/audit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/expense/items",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/expense/summary",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/expense/page",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/expense/add",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/expense/delete",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/file/download",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/file/batchDownload",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/ledger/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/ledger/report/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\project.js"
+    },
+    {
+      "path": "/project/review/stats",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/ranking",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/project/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/my",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/form/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/submit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/assign",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/unassign/{}",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/expert/candidates",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/item/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/item/save",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/review/item/delete/{}",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\review.js"
+    },
+    {
+      "path": "/project/task/schedule/gantt",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\schedule.js"
+    },
+    {
+      "path": "/project/task/dependency/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\schedule.js"
+    },
+    {
+      "path": "/project/task/dependency",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\schedule.js"
+    },
+    {
+      "path": "/project/task/dependency/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\schedule.js"
+    },
+    {
+      "path": "/project/task/schedule/duration",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\schedule.js"
+    },
+    {
+      "path": "/project/task/schedule/milestone",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\schedule.js"
+    },
+    {
+      "path": "/project/task/schedule/recalc",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\schedule.js"
+    },
+    {
+      "path": "/system/user/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/profile",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/profile/avatar",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/changeStatus",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/resetPwd",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/authRole/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/authRole",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/importData",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/deptTree",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/optionselect",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/changeStatus",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/dataScope",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/deptTree/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/menu/roleMenuTreeselect/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/authUser/allocatedList",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/authUser/unallocatedList",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/authUser/cancel",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/authUser/cancelAll",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/authUser/selectAll",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/dept/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/dept",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/dept",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/dept/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/dept/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/dept/list/exclude/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/menu/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/menu/treeselect",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/menu",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/menu",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/menu/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/menu/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/project/statistics",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/project/list",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/project/task/list",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/workflow/apply/todo-count",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/importTemplate",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/user/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/role/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\system.js"
+    },
+    {
+      "path": "/system/config/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/config",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/config",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/config/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/config/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/config/configKey/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/config/refreshCache",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/type/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/type/optionselect",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/type",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/type",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/type/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/type/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/type/refreshCache",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/data/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/data/type/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/data/varList",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/data",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/data",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/data/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/data/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/post/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/post/optionselect",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/post",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/post",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/post/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/post/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/notice/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/notice",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/notice",
+      "method": "PUT",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/notice/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/notice/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/monitor/operlog/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/monitor/operlog/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/monitor/operlog/clean",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/monitor/logininfor/list",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/monitor/logininfor/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/monitor/logininfor/clean",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/monitor/logininfor/unlock/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/config/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/type/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/dict/data/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/post/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/monitor/operlog/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/monitor/logininfor/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemAdmin.js"
+    },
+    {
+      "path": "/system/file/upload",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemFile.js"
+    },
+    {
+      "path": "/system/file/uploads",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\systemFile.js"
+    },
+    {
+      "path": "/system/file/download",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemFile.js"
+    },
+    {
+      "path": "/system/file/download/resource",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\systemFile.js"
+    },
+    {
+      "path": "/project/task/list",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/add",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/delete",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/detail",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/edit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/queryExecutorList",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/queryChildTask",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/addChildTask",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/log/list",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/queryUserList",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/addComment",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/queryMyTaskList",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/import",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/page",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/todo",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/todo-count",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/dashboard",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/{}/timeline",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/save",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/{}/submit",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/{}/approve",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/{}/reject",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/{}/withdraw",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/{}",
+      "method": "DELETE",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/approver-candidates",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/file/upload",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/file/list/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/file/download/{}",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/project-sync/pending",
+      "method": "GET",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/{}/retry-project",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/notify/page",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/notify/stats",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/notify/read",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/notify/handle",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/exportAll",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/downloadTaskTemplate",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/project/task/file/downloadTemplate",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    },
+    {
+      "path": "/workflow/apply/export",
+      "method": "POST",
+      "file": "pmhub-web\\src\\api\\task.js"
+    }
+  ],
+  "missing": []
+}

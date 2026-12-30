@@ -1,0 +1,36 @@
+# Tomcat
+server:
+  port: 6888
+
+# Spring
+spring: 
+  application:
+    # 应用名称
+    name: pmhub-monitor
+  profiles:
+    # 环境配置
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        # 服务注册地址
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: nacos
+      config:
+        # 配置中心地址
+        server-addr: 127.0.0.1:8848
+        username: nacos
+        password: nacos
+        # 配置文件格式
+        file-extension: yml
+        # 共享配置
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+
+# 健康检查关闭邮件探测：monitor 自己负责发告警邮件，
+# 但 SMTP 可用性不能影响监控服务自身健康，否则会被采集层误判为实例不可用
+management:
+  health:
+    mail:
+      enabled: false

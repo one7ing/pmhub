@@ -1,0 +1,61 @@
+# 监控中间件编排
+# 用法：docker compose -f docker-compose.middleware.yml up -d
+#
+# 访问地址：
+#   Prometheus  http://localhost:9090
+#   Grafana     http://localhost:3000   (admin / admin)
+#
+# 说明：
+#   各业务服务跑在 docker-compose.yml 里，端口已映射到宿主机，
+#   这里统一通过 host.docker.internal 从宿主机侧抓取指标，
+#   避免两套 compose 之间需要共享 network。
+#
+#   原有 skywalking-oap / skywalking-ui 已移除（链路追踪后续按需单独部署），
+#   sentinel-dashboard 已移除（网关限流已改为自研令牌桶，Sentinel 不再使用）。
+
+services:
+
+  # ---------------- Prometheus 指标采集 ----------------
+  pmhub-prometheus:
+    container_name: pmhub-prometheus
+    image: prom/prometheus:v2.51.2
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      # 指标保留 15 天，学校场景够用，磁盘约 2~3G
+      - '--storage.tsdb.retention.time=15d'
+      # 关闭时保留数据
+      - '--web.enable-lifecycle'
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # ---------------- Grafana 可视化 ----------------
+  pmhub-grafana:
+    container_name: pmhub-grafana
+    image: grafana/grafana:10.4.2
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      # 关闭注册与匿名访问
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+      # 时区
+      - TZ=Asia/Shanghai
+      # 默认首页指向 PmHub 总览面板
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/pmhub-overview.json
+    volumes:
+      # 数据源与面板的自动加载配置（只读挂载，启动即生效，无需手工导入）
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./grafana/data:/var/lib/grafana
+    depends_on:
+      - pmhub-prometheus
+    restart: unless-stopped
