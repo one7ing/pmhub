@@ -2,7 +2,7 @@
 
 基于 Spring Cloud Alibaba 微服务 + React 18 的企业级项目管理平台，覆盖系统管理、项目 / 任务 / 台账管理、自研审批流、通知中心、测试管理与监控中心。
 
-> PmHub 是一套面向企业内部的项目管理平台，围绕「申报立项 → 项目执行 → 任务协作 → 台账与预算 → 审批流转 → 测试管理 → 运维监控」的完整业务链路设计与实现。本文档按仓库当前实际代码梳理；尚未落地的规划项统一放在文末「后续规划」一节，不属于当前系统能力。
+> PmHub 是一套面向企业内部的项目管理平台，围绕「申报立项 → 项目执行 → 任务协作 → 台账与预算 → 审批流转 → 测试管理 → 运维监控」的完整业务链路设计与实现。
 
 ![Java](https://img.shields.io/badge/Java-17-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7.18-6DB33F)
@@ -260,15 +260,7 @@ cd pmhub-web && npm run audit:ui
 
 > 更多设计稿与历史截图见 `docs/`、`docs/screenshots/` 目录。
 
-## 已知遗留与注意事项
 
-- `pmhub-gen`（代码生成）、`pmhub-job`（定时任务）模块已从工程删除，但 Nacos 中 `/gen/**`、`/schedule/**` 失效路由及 `pmhub-gen`、`pmhub-job`、`pmhub-seata` 库与各库 `undo_log` 表仍为历史遗留。
-- Sentinel starter 仍残留在部分模块 pom 中；网关限流已改为自研实现，Sentinel Dashboard 未纳入编排。
-- `docker/` 下保留了历史镜像数据、Prometheus / Grafana / SkyWalking 相关配置与压测脚本，当前本地运行不依赖。
-- workflow 库残留历史 Flowable / Activiti 表（`ACT_*`、`FLW_*`），代码已不再使用。
-- 前端 `http.js` 仍保留 mock 分支，由 `VITE_USE_MOCK` 控制；构建前需确认已关闭。
-- Nacos 配置中的数据库口令、Redis 口令等均为本地开发默认值，请勿直接用于生产环境。
-- 前端开发模式接口统一经 Vite 代理到网关；生产部署需自行配置反向代理与 `.env.production`。
 
 ## 后续规划
 
